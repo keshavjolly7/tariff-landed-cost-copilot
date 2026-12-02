@@ -9,6 +9,13 @@ All primary data are U.S. government works. Cite the agency. Do not imply endors
 - Manifest (`raw/hts/manifest.json`) records the revision, effective date, and when this copy was refreshed.
 - Refresh: `python scripts/refresh_hts.py`
 
+## Extra duties (as of 2026-12-02)
+
+- Rules: `extra_duties/extra_duties.csv`, one row per rule with Chapter 99 heading, rate, basis, scope lists, effective and end dates, status, exemptions, stacking, source name and link, and check date.
+- Product lists: `extra_duties/scope_lists.csv` (HTS prefixes per list, parsed from the HTS 2026 Revision 23 Chapter 99 U.S. notes by `scripts/build_extra_duty_lists.py`; counts and source hash in `scope_lists_meta.json`) and `extra_duties/scope_lists_manual.csv` (codes named in a CBP message but not yet in the HTS).
+- Version and as-of date: `extra_duties/manifest.json`.
+- Sources: USITC HTS Chapter 99 (https://hts.usitc.gov/reststop/file?release=currentRelease&filename=Chapter%2099) and CBP CSMS messages linked in each row. Update steps are in the main README.
+
 ## CBP CROSS rulings (New York classification, 2017-01-04 to 2026-10-09)
 
 - Indexes: `raw/rulings/ny2017_2025_ids.json` (17,412 letters) and `raw/rulings/ny2026_ids.json` (1,565 letters): ruling numbers, dates, subjects. 18,977 in total.

@@ -45,18 +45,82 @@ def template_explain(classify_result: dict, cost_result: dict | None) -> str:
         sch = cost_result["schedule"]
         out.append("")
         out.append(f"**Landed cost for {cost_result['hts']}** (rates from {sch['release_title']}, effective {sch['effective_date']}):")
+        with_extra = "rates_as_of" in cost_result
+        if with_extra:
+            out.append(f"- Extra duties use the table dated {cost_result['rates_as_of']}.")
         for c in cost_result.get("countries") or []:
-            if c.get("computable"):
-                out.append(f"- {c['origin_name']}: duty ${c['duty']:,.2f}, landed cost ${c['landed_cost']:,.2f}. {c['treatment_note']}")
-            else:
+            if not c.get("computable"):
                 out.append(f"- {c['origin_name']}: duty not computed. {c.get('reason')}")
-        out.append("- Freight, insurance and other fees are the amounts you entered. Section 301 duties, Section 232 duties, IEEPA tariffs and AD/CVD duties are not included.")
+                continue
+            if with_extra and "base_duty" in c:
+                out.append(
+                    f"- {c['origin_name']}: base duty ${c['base_duty']:,.2f} + extra duties ${c['extra_duty']:,.2f} "
+                    f"= total duty ${c['duty']:,.2f}, landed cost ${c['landed_cost']:,.2f}. {c['treatment_note']}"
+                )
+                for ln in c.get("extra_lines") or []:
+                    if ln["status"] == "applies" and ln.get("amount") is not None:
+                        out.append(f"  - {ln['label']} ({ln['heading']}, {ln['rate_text']}): ${ln['amount']:,.2f}.")
+                    elif ln["status"] == "needs_review":
+                        rate = f", {ln['rate_text']}" if ln.get("rate_text") else ""
+                        out.append(f"  - Needs review, not added: {ln['label']} ({ln['heading']}{rate}).")
+            else:
+                out.append(f"- {c['origin_name']}: duty ${c['duty']:,.2f}, landed cost ${c['landed_cost']:,.2f}. {c['treatment_note']}")
+        if with_extra:
+            out.append("- Freight, insurance and other fees are the amounts you entered. AD/CVD duties are not included. IEEPA tariffs are no longer collected.")
+        else:
+            out.append("- Freight, insurance and other fees are the amounts you entered. Section 301 duties, Section 232 duties, IEEPA tariffs and AD/CVD duties are not included.")
     else:
         out.append("")
         out.append("**Landed cost** was not computed because the tariff line was not found.")
     out.append("")
     out.append("*Decision support, not customs or legal advice.*")
     return "\n".join(out)
+
+
+def sheet_claims(cost_result: dict | None) -> str:
+    """Every number the duty breakdown sheet displays, as plain text.
+
+    The app runs this text through the same number check as the summary, so a
+    figure on the sheet that the calculator did not return would be caught.
+    """
+    if not cost_result or not cost_result.get("found"):
+        return ""
+    out = []
+    if cost_result.get("rates_as_of"):
+        out.append(f"Rates as of {cost_result['rates_as_of']}.")
+    for c in cost_result.get("countries") or []:
+        if not c.get("computable"):
+            continue
+        bits = [f"{c['origin_name']}: value ${c.get('entered_value', 0):,.2f}"]
+        if "base_duty" in c:
+            bits.append(f"base duty ${c['base_duty']:,.2f}")
+            for ln in c.get("extra_lines") or []:
+                if ln["status"] == "applies" and ln.get("amount") is not None:
+                    bits.append(f"{ln['heading']} {ln['rate_text']} ${ln['amount']:,.2f}")
+                elif ln["status"] == "needs_review" and ln.get("rate_text"):
+                    bits.append(f"{ln['heading']} {ln['rate_text']} not added")
+        bits.append(f"total duty ${c['duty']:,.2f}")
+        bits.append(f"freight ${c.get('freight', 0):,.2f}, insurance ${c.get('insurance', 0):,.2f}, fees ${c.get('other_fees', 0):,.2f}")
+        bits.append(f"landed ${c['landed_cost']:,.2f}")
+        out.append("; ".join(bits) + ".")
+    return "\n".join(out)
+
+
+def arithmetic_ok(cost_result: dict | None) -> bool:
+    """Base duty + added extra lines = total duty, and value + duty + costs = landed cost."""
+    if not cost_result or not cost_result.get("found"):
+        return True
+    for c in cost_result.get("countries") or []:
+        if not c.get("computable"):
+            continue
+        if "base_duty" in c:
+            parts = c["base_duty"] + sum(l["amount"] or 0.0 for l in c.get("extra_lines") or [] if l["status"] == "applies")
+            if abs(round(parts, 2) - c["duty"]) > 0.005:
+                return False
+        landed = c.get("entered_value", 0) + c["duty"] + c.get("freight", 0) + c.get("insurance", 0) + c.get("other_fees", 0)
+        if abs(round(landed, 2) - c["landed_cost"]) > 0.005:
+            return False
+    return True
 
 
 def explain(classify_result: dict, cost_result: dict | None) -> dict:
@@ -69,6 +133,10 @@ def explain(classify_result: dict, cost_result: dict | None) -> dict:
     ):
         # Optional and intentionally not wired in this build; the template is used.
         source = "template (LLM mode requested but not wired in this build)"
+    sheet_guard = check(sheet_claims(cost_result), tool)
+    arith = arithmetic_ok(cost_result)
     if not guard["ok"]:
-        return {"text": BLOCKED_MESSAGE, "source": source, "tool": tool, "guard": guard}
-    return {"text": text, "source": source, "tool": tool, "guard": guard}
+        return {"text": BLOCKED_MESSAGE, "source": source, "tool": tool, "guard": guard,
+                "sheet_guard": sheet_guard, "arithmetic_ok": arith}
+    return {"text": text, "source": source, "tool": tool, "guard": guard,
+            "sheet_guard": sheet_guard, "arithmetic_ok": arith}

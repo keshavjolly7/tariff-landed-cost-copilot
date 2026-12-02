@@ -1,0 +1,10 @@
+{
+  "as_of": "2026-12-02",
+  "version": "2026-12-02.1",
+  "hts_release": "2026 HTS Revision 23 (effective 2026-11-10)",
+  "rules_file": "extra_duties.csv",
+  "lists_file": "scope_lists.csv",
+  "manual_lists_file": "scope_lists_manual.csv",
+  "checked_by": "Rates and scope read from the USITC HTS Chapter 99 U.S. notes and CBP CSMS messages on 2026-12-02.",
+  "update_steps": "See README section 'Updating the extra-duty table'."
+}

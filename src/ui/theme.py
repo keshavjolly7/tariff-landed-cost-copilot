@@ -11,7 +11,16 @@ CSS_PATH = ASSETS / "app.css"
 HERO_JPG = ASSETS / "hero-port.jpg"
 LANE_SVG = ASSETS / "shipping-lanes.svg"
 
-FLAGS = {"CN": "🇨🇳", "MX": "🇲🇽", "CA": "🇨🇦"}
+FLAGS = {"CN": "🇨🇳", "MX": "🇲🇽", "CA": "🇨🇦", "IN": "🇮🇳", "VN": "🇻🇳"}
+
+# Extra-duty rows on the duty sheet, in display order: (row label, rule_id prefixes).
+EXTRA_GROUPS = [
+    ("Section 232 metals", ("S232_METAL",)),
+    ("Section 301 China lists", ("CN301_L", "CN301R_")),
+    ("Section 301 forced labor", ("FL301_",)),
+    ("Section 338 (Canada)", ("CA338",)),
+    ("Other Section 232 (review)", ("S232_AUTOS", "S232_WOOD", "S232_TRUCKS", "S232_SEMI", "S232_PHARMA", "S232_DRONE")),
+]
 
 PHOTO_CREDIT_SHORT = (
     "Banner photograph: Port of Long Beach / Los Angeles, Charles Csavossy, "
@@ -81,7 +90,7 @@ def form_header_html() -> str:
     </div>
     <div class="entry-stamp">Unofficial<br>Not a CBP form</div>
   </div>
-  <p class="entry-disclaimer">Styled like a customs entry summary (CBP Form 7501). This is not a CBP form and not an official U.S. government product. Compare China, Mexico and Canada from official base rates only.</p>
+  <p class="entry-disclaimer">Styled like a customs entry summary (CBP Form 7501). This is not a CBP form and not an official U.S. government product. Compares China, Mexico, Canada, India and Vietnam from official base rates plus the extra duties in the dated table.</p>
 </div>
 """
 
@@ -106,7 +115,7 @@ def display_fields_html(hts: str | None) -> str:
   </div>
   <div class="dbox">
     <div class="fbox-h"><span class="fnum">8</span><span class="flab">Countries of origin compared</span></div>
-    <div class="dbox-v">China · Mexico · Canada</div>
+    <div class="dbox-v">China · Mexico · Canada · India · Vietnam</div>
   </div>
 </div>
 """
@@ -192,10 +201,25 @@ def duty_sheet_html(costs: dict, money, description: str = "") -> str:
                 out.append(getter(c))
         return out
 
-    rows = [
-        line("Customs value", values_for(lambda c: money(c.get("entered_value", ev)))),
-        line("Duty rate", values_for(_rate_label)),
-        line("Duty", values_for(lambda c: money(c.get("duty")))),
+    with_extra = "rates_as_of" in costs
+    if with_extra:
+        rows = [
+            line("Customs value", values_for(lambda c: money(c.get("entered_value", ev)))),
+            line("Base duty rate", values_for(_rate_label)),
+            line("Base duty", values_for(lambda c: money(c.get("base_duty")))),
+        ]
+        for label, prefixes in EXTRA_GROUPS:
+            if not any(_group_lines(c, prefixes) for c in countries):
+                continue
+            rows.append(_extra_row(label, prefixes, countries, cheapest, money))
+        rows.append(line("Total duty", values_for(lambda c: money(c.get("duty")))))
+    else:
+        rows = [
+            line("Customs value", values_for(lambda c: money(c.get("entered_value", ev)))),
+            line("Duty rate", values_for(_rate_label)),
+            line("Duty", values_for(lambda c: money(c.get("duty")))),
+        ]
+    rows += [
         line("Freight", values_for(lambda c: money(c.get("freight", freight)))),
         line("Insurance", values_for(lambda c: money(c.get("insurance", insurance)))),
         line("Other fees", values_for(lambda c: money(c.get("other_fees", fees)))),
@@ -212,6 +236,14 @@ def duty_sheet_html(costs: dict, money, description: str = "") -> str:
 
     hts = html.escape(costs.get("hts") or "")
     desc = html.escape(description or "")
+    asof = ""
+    if with_extra:
+        review = costs.get("coverage") == "needs_review"
+        flag = (' <span class="asof-review">Some extra duties need review: see the flagged lines below.</span>'
+                if review else ' <span class="asof-ok">Every extra-duty rule in the table was checked for this code.</span>')
+        asof = (f'<div class="sheet-asof"><b>Rates as of {html.escape(_pretty(costs["rates_as_of"]))}.</b> '
+                f'Base rates: {html.escape(costs["schedule"].get("release_title", ""))}. '
+                f'Extra duties: table {html.escape(costs["extra_duties"].get("file", ""))}.{flag}</div>')
     return f"""
 <div class="sheet-wrap">
   <div class="sheet-head">
@@ -221,6 +253,7 @@ def duty_sheet_html(costs: dict, money, description: str = "") -> str:
     </div>
     <div class="sheet-desc">{desc}</div>
   </div>
+  {asof}
   <table class="sheet-table">
     <thead><tr>{''.join(heads)}</tr></thead>
     <tbody>{''.join(rows)}</tbody>
@@ -228,6 +261,82 @@ def duty_sheet_html(costs: dict, money, description: str = "") -> str:
   {note}
 </div>
 """
+
+
+def _pretty(iso: str) -> str:
+    months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+    try:
+        y, m, d = (int(x) for x in iso.split("-"))
+        return f"{d} {months[m - 1]} {y}"
+    except (ValueError, IndexError):
+        return iso
+
+
+def _group_lines(country: dict, prefixes: tuple[str, ...]) -> list[dict]:
+    return [ln for ln in country.get("extra_lines") or [] if (ln.get("rule_id") or "").startswith(prefixes)]
+
+
+def _short_heading(heading: str) -> str:
+    return heading.split(" / ")[0] if heading else ""
+
+
+def _extra_row(label: str, prefixes: tuple[str, ...], countries: list[dict], cheapest, money) -> str:
+    cells = []
+    for c in countries:
+        lines = _group_lines(c, prefixes)
+        if not lines:
+            cells.append('<td class="x-none">—</td>')
+            continue
+        bits = []
+        for ln in lines:
+            rate = html.escape(ln.get("rate_text") or "")
+            head = html.escape(_short_heading(ln.get("heading") or ""))
+            if ln["status"] == "applies" and ln.get("amount") is not None:
+                bits.append(f'{html.escape(money(ln["amount"]))}<span class="treat">{rate} · {head}</span>')
+            elif ln["status"] == "not_charged":
+                bits.append(f'<span class="x-nc">Not charged</span><span class="treat">{html.escape(_nc_reason(ln))}</span>')
+            else:
+                bits.append(f'<span class="x-review">Needs review</span><span class="treat">{rate} · {head} · not added</span>')
+        cells.append(f"<td>{''.join(bits)}</td>")
+    return f'<tr class="x-row"><td>{html.escape(label)}</td>{"".join(cells)}</tr>'
+
+
+def _nc_reason(ln: dict) -> str:
+    r = ln.get("reason") or ""
+    if "USMCA" in r:
+        return "USMCA goods"
+    if "232" in r:
+        return "Section 232 goods"
+    if "52(b)" in r:
+        return "exempt product"
+    return "exempt"
+
+
+def extra_details_html(costs: dict) -> str:
+    """Sources and review flags for every extra-duty line shown on the sheet."""
+    seen = {}
+    for c in costs.get("countries") or []:
+        for ln in c.get("extra_lines") or []:
+            key = (ln["rule_id"], ln["status"], ln.get("reason"))
+            seen.setdefault(key, {"ln": ln, "who": []})["who"].append(c.get("origin_name") or c.get("origin"))
+    if not seen:
+        return ""
+    order = {"applies": 0, "needs_review": 1, "not_charged": 2}
+    items = []
+    for (_, status, _), v in sorted(seen.items(), key=lambda kv: (order.get(kv[0][1], 3), kv[1]["ln"]["label"])):
+        ln = v["ln"]
+        tag = {"applies": ("x-tag-ok", "Added"), "needs_review": ("x-tag-review", "Needs review, not added"),
+               "not_charged": ("x-tag-nc", "Not charged")}.get(status, ("x-tag-nc", status))
+        url = html.escape(ln.get("source_url") or "", quote=True)
+        rate = f" {html.escape(ln['rate_text'])}" if ln.get("rate_text") else ""
+        items.append(
+            f'<li><span class="x-tag {tag[0]}">{tag[1]}</span> <b>{html.escape(ln["label"])}</b>{rate} '
+            f'<span class="x-head">{html.escape(ln.get("heading") or "")}</span> '
+            f'<span class="x-who">({html.escape(", ".join(v["who"]))})</span><br>'
+            f'<span class="x-reason">{html.escape(ln.get("reason") or "")}</span> '
+            f'<a href="{url}" target="_blank" rel="noopener">{html.escape(ln.get("source_name") or "Source")}</a></li>'
+        )
+    return '<ul class="x-list">' + "".join(items) + "</ul>"
 
 
 def cost_cards_html(countries: list[dict], money) -> str:
@@ -296,13 +405,17 @@ def footer_html() -> str:
 """
 
 
-def about_html(schedule_title: str, effective: str, n: int, first: str, last: str) -> str:
+def about_html(schedule_title: str, effective: str, n: int, first: str, last: str, extra_as_of: str = "") -> str:
     url = html.escape(PHOTO_COMMONS_URL, quote=True)
     return f"""
 <div class="about-grid">
   <div class="about-card">
     <h3>Tariff rates</h3>
     <p>U.S. International Trade Commission Harmonized Tariff Schedule ({html.escape(schedule_title)}, effective {html.escape(effective)}). U.S. government work; cite USITC.</p>
+  </div>
+  <div class="about-card">
+    <h3>Extra duties (as of {html.escape(extra_as_of)})</h3>
+    <p>Section 301 (China lists 1-4A, the 2024 review increases and the forced-labor action on all five origins), Section 232 metals and the Section 338 duty on listed Canadian goods are added as separate lines. Rates and product lists come from the HTS Chapter 99 U.S. notes and CBP CSMS messages, kept in one versioned table with a source link per rule. IEEPA tariffs are shown as not collected since 24 Feb 2026, after the Supreme Court ruling. Anything that depends on facts the app cannot see (metal weight, end use, a product exclusion, other Section 232 programs) is flagged for review and not added.</p>
   </div>
   <div class="about-card">
     <h3>Classification precedent</h3>
@@ -314,7 +427,7 @@ def about_html(schedule_title: str, effective: str, n: int, first: str, last: st
   </div>
   <div class="about-card">
     <h3>This is not legal or customs advice</h3>
-    <p>This is an unofficial tool. It is not a CBP form and not a CBP, USITC, or U.S. government product. A CBP ruling is binding only for the requestor and the merchandise described in that letter. Always confirm the current HTS and any extra duties with a licensed broker or CBP. Base Column 1 and USMCA special rates only; Section 301 duties, Section 232 duties, IEEPA tariffs and AD/CVD duties are not included.</p>
+    <p>This is an unofficial tool. It is not a CBP form and not a CBP, USITC, or U.S. government product. A CBP ruling is binding only for the requestor and the merchandise described in that letter. Always confirm the current HTS and any extra duties with a licensed broker or CBP. AD/CVD duties are not included.</p>
   </div>
   <div class="about-card span2">
     <h3>Banner photograph</h3>

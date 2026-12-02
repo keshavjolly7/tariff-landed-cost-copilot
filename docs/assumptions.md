@@ -1,6 +1,12 @@
 # Assumptions and limits
 
-- Tariff rates are the official USITC HTS export loaded on this machine (see `data/raw/hts/manifest.json`). They do not include Section 301, Section 232, IEEPA/reciprocal, or AD/CVD duties.
+- Tariff rates are the official USITC HTS export loaded on this machine (see `data/raw/hts/manifest.json`). They do not include AD/CVD duties.
+- Extra duties (Section 232 metals, Section 301 China lists and 2024 review, the Section 301 forced-labor action, Section 338 Canada) come from `data/extra_duties/extra_duties.csv`, dated 2026-12-02, with a source link per rule. They are read from the HTS Chapter 99 U.S. notes and CBP CSMS messages, never from memory.
+- The 2024 review rates (9903.91) replace the China list rate for the same product; they are not added on top. This follows how USTR and CBP describe them ("increase from X to Y").
+- Section 232 metal duty is charged on the full entered value. For goods outside chapters 72, 73, 74 and 76 it applies only if the metal is at least 15% of the weight, which the app cannot see, so those lines are "needs review" and not added.
+- The forced-labor Section 301 duty is treated as not charged for USMCA-free goods of Mexico and Canada (U.S. note 52(g)/(h)) whenever the app assumes USMCA, for Section 232 metal goods (52(f)), and for codes wholly on the 52(b) list. Partial exemptions (52(c), 52(e)) are flagged.
+- Section 301 product exclusions, partial-scope headings, other Section 232 programs and anything upcoming or proposed are flagged, not added. IEEPA tariffs are shown as not collected since 24 Feb 2026.
+- India and Vietnam use the general (column 1) rate; no preference programs apply to them in this app.
 - 10-digit statistical suffixes with a blank rate inherit the 8-digit parent rate. Narrative rates are not converted into a made-up percent; the calculator returns "needs review".
 - For Mexico and Canada, a preferential rate is used only when the Special column includes the USMCA symbol **S**. Symbol **S+** (country- or quota-specific) is not guessed. Preferential treatment assumes the goods meet USMCA rules of origin; the app does not check origin.
 - Freight, insurance, and other fees are user inputs. The app will not invent them. Statutory fees such as the merchandise processing fee are not auto-computed.

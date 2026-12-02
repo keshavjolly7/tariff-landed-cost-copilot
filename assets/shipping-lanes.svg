@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 250" width="980" height="250" role="img" aria-labelledby="laneTitle laneDesc">
   <title id="laneTitle">Trade lanes into the United States</title>
-  <desc id="laneDesc">Schematic map of trade lanes from China across the Pacific, and from Mexico and Canada, into the United States.</desc>
+  <desc id="laneDesc">Schematic map of trade lanes from China, Vietnam and India across the Pacific, and from Mexico and Canada, into the United States.</desc>
   <rect width="980" height="250" fill="#EEF1F3"/>
   <g stroke="#D5DCE1" stroke-width="1" fill="none">
     <line x1="0" y1="50" x2="980" y2="50"/>
@@ -17,6 +17,12 @@
   <path d="M620,30 C690,14 790,16 880,40 C925,52 930,78 880,92 C820,86 750,84 690,96 C655,102 625,90 610,72 C600,54 600,38 620,30 Z" fill="#B8C5CE" stroke="#5E7480" stroke-width="1.15"/>
   <path d="M615,92 C690,80 780,82 865,98 C910,110 908,138 860,150 C790,164 720,160 670,150 C640,144 618,140 608,130 C598,116 600,100 615,92 Z" fill="#9AAEB9" stroke="#5E7480" stroke-width="1.15"/>
   <path d="M630,152 C675,148 715,160 728,186 C736,206 720,230 690,236 C658,242 640,220 628,198 C616,176 612,158 630,152 Z" fill="#B8C5CE" stroke="#5E7480" stroke-width="1.15"/>
+  <path d="M40,196 C200,236 470,206 610,132" fill="none" stroke="#F0915F" stroke-width="2.2" stroke-dasharray="3 4" stroke-linecap="round"/>
+  <path d="M238,150 C360,150 500,142 608,126" fill="none" stroke="#F0915F" stroke-width="2.2" stroke-dasharray="3 4" stroke-linecap="round"/>
+  <circle cx="238" cy="150" r="5.5" fill="#F0915F" stroke="#fff" stroke-width="2"/>
+  <text x="248" y="170" text-anchor="start" font-size="12" font-weight="700" fill="#1A2832" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif">Vietnam</text>
+  <circle cx="40" cy="196" r="5.5" fill="#F0915F" stroke="#fff" stroke-width="2"/>
+  <text x="30" y="218" text-anchor="start" font-size="12" font-weight="700" fill="#1A2832" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif">India</text>
   <path d="M178,108 C310,48 480,48 605,118" fill="none" stroke="#E24A0F" stroke-width="2.7" stroke-linecap="round"/>
   <polygon points="605,118 588,112 590,126" fill="#E24A0F"/>
   <path d="M690,195 C675,175 650,148 622,128" fill="none" stroke="#2F5F7A" stroke-width="2.4" stroke-linecap="round"/>
@@ -32,7 +38,7 @@
   <circle cx="692" cy="200" r="6.5" fill="#2F5F7A" stroke="#fff" stroke-width="2"/>
   <text x="710" y="234" text-anchor="start" font-size="13" font-weight="700" fill="#1A2832" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif">Mexico</text>
   <text x="16" y="22" fill="#1A3344" font-size="13" font-weight="700" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif">Trade lanes compared</text>
-  <text x="16" y="40" fill="#5C6B75" font-size="11" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif">China, Mexico and Canada into the United States. Schematic, not a chart of volumes.</text>
+  <text x="16" y="40" fill="#5C6B75" font-size="11" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif">China, Vietnam, India, Mexico and Canada into the United States. Schematic, not a chart of volumes.</text>
   <g transform="translate(16,242)" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif" font-size="11" fill="#5C6B75">
     <line x1="0" y1="-3" x2="28" y2="-3" stroke="#E24A0F" stroke-width="2.6" stroke-linecap="round"/>
     <text x="34" y="1">China (Pacific)</text>
@@ -40,5 +46,7 @@
     <text x="194" y="1">Mexico</text>
     <line x1="268" y1="-3" x2="296" y2="-3" stroke="#2F5F7A" stroke-width="2.4" stroke-dasharray="7 4" stroke-linecap="round"/>
     <text x="302" y="1">Canada</text>
+    <line x1="376" y1="-3" x2="404" y2="-3" stroke="#F0915F" stroke-width="2.2" stroke-dasharray="3 4" stroke-linecap="round"/>
+    <text x="410" y="1">Vietnam, India (Pacific / Indian Ocean)</text>
   </g>
 </svg>

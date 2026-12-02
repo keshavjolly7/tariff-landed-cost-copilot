@@ -14,7 +14,7 @@ from src.classify.evaluate import FINAL_CONFIG, usable
 from src.classify.hybrid import HybridClassifier
 from src.copilot.explain import LOW_CONFIDENCE, explain
 from src.data.load_pairs import load_pairs
-from src.tariff.landed_cost import compare_countries
+from src.tariff.landed_cost import ALL_ORIGINS, compare_countries, extra_table
 from src.tariff.schedule import TariffSchedule
 from src.ui import theme
 
@@ -27,6 +27,7 @@ EXAMPLES = {
     "Cotton clothing": "Men's knitted pullover hoodie, 100 percent cotton fleece, with a kangaroo pocket and drawstring hood.",
     "Plastic item": "Plastic storage bin with a hinged lid, injection molded polypropylene, for household use.",
     "Electronics": "Lithium-ion battery pack, 12 volt, rechargeable, for a cordless power tool.",
+    "Steel fasteners": "Hex head bolts of carbon steel, threaded, imported with their nuts, zinc plated, for structural construction.",
 }
 
 st.set_page_config(
@@ -132,7 +133,7 @@ def landed_chart(countries: list[dict]):
             ),
             tooltip=["Country", alt.Tooltip("Landed cost:Q", format="$,.2f")],
         )
-        .properties(height=180)
+        .properties(height=60 + 34 * len(rows))
         .configure_view(strokeWidth=0)
         .configure_axis(labelColor="#1A2832", titleColor="#5C6B75", gridColor="#E3E7EB", domainColor="#C5CDD3")
     )
@@ -228,13 +229,15 @@ with tab_class:
                     freight=freight,
                     insurance=insurance,
                     other_fees=fees,
+                    origins=ALL_ORIGINS,
+                    include_extra_duties=True,
                 )
                 st.session_state["run"] = {"ok": True, "pred": pred, "costs": costs, "ex": explain(pred, costs)}
             st.rerun()
 
     run = st.session_state.get("run")
     if not run:
-        st.markdown('<p class="empty-hint">Enter a part, or pick an example, then compare landed cost from China, Mexico and Canada.</p>', unsafe_allow_html=True)
+        st.markdown('<p class="empty-hint">Enter a part, or pick an example, then compare landed cost from China, Mexico, Canada, India and Vietnam, including the extra duties in force today.</p>', unsafe_allow_html=True)
     elif not run.get("ok"):
         st.error(run.get("reason") or "No suggestion.")
     else:
@@ -248,11 +251,13 @@ with tab_class:
                     "Needs human review.",
                     "The closest rulings disagree. Treat these codes as a shortlist and have a broker confirm.",
                 ), unsafe_allow_html=True)
-        if ex["guard"]["ok"]:
+        checks_ok = ex["guard"]["ok"] and ex.get("sheet_guard", {"ok": True})["ok"] and ex.get("arithmetic_ok", True)
+        if checks_ok:
             st.markdown(theme.badge(
                     "ok",
                     "Number check passed.",
-                    "Every number, tariff code, date and ruling ID in the summary was returned by the tools shown here.",
+                    "Every number, tariff code, date and ruling ID in the summary and on the duty sheet was returned by the tools, "
+                    "and each country's lines add up to its total.",
                 ), unsafe_allow_html=True)
         else:
             st.markdown(theme.badge(
@@ -265,6 +270,13 @@ with tab_class:
         st.markdown(theme.code_cards_html(pred["suggestions"], pct), unsafe_allow_html=True)
 
         st.markdown(theme.duty_sheet_html(costs, money, short_desc(costs.get("description") or "", 220)), unsafe_allow_html=True)
+        details = theme.extra_details_html(costs)
+        if details:
+            st.markdown(theme.section_label(
+                "Extra duties: sources and review flags",
+                "Each line links to the official notice it comes from. Lines marked 'needs review' are not in the totals.",
+            ), unsafe_allow_html=True)
+            st.markdown(details, unsafe_allow_html=True)
         chart = landed_chart(costs["countries"])
         if chart is not None:
             st.altair_chart(chart, width="stretch", theme=None)
@@ -281,6 +293,14 @@ with tab_class:
 
         with st.expander("Plain-language summary"):
             st.markdown(ex["text"])
+        with st.expander("Tariffs checked but not charged today"):
+            seen_info = {}
+            for c in costs["countries"]:
+                for item in c.get("extra_info") or []:
+                    seen_info.setdefault(item.get("label"), (item, []))[1].append(c["origin_name"])
+            for label, (item, who) in seen_info.items():
+                src = f" [{item['source_name']}]({item['source_url']})" if item.get("source_url") else ""
+                st.markdown(f"- **{label}** ({', '.join(who)}): {item.get('reason', '')}{src}")
         with st.expander("What is not included"):
             for line in costs["exclusions"]:
                 st.write(f"- {line}")
@@ -376,6 +396,7 @@ with tab_about:
             index["n"],
             index["first"],
             index["last"],
+            pretty_date(extra_table().as_of),
         ), unsafe_allow_html=True)
 
 st.markdown(theme.footer_html(), unsafe_allow_html=True)

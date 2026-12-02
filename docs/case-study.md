@@ -1,8 +1,8 @@
 # Case study: Tariff & Landed-Cost Copilot
 
-**Problem.** Mid-size US buyers need a first look at tariff classification and base duty by country of origin. Chat tools can guess a code, but they cannot show how often they are right on real CBP rulings, or add official rates in code.
+**Problem.** Mid-size US buyers need a first look at tariff classification and duty by country of origin, including today's extra tariffs. Chat tools can guess a code, but they cannot show how often they are right on real CBP rulings, or add official rates in code.
 
-**Approach.** Load the official USITC HTS (2026 Revision 23, effective 10 November 2026). Suggest codes from 15,980 CBP New York classification rulings (2017 to October 2026): similar rulings vote for a code, and a small bonus applies when the official HTS article text also matches. Every suggestion cites its rulings. Duty and landed cost are calculated in Python. Freight and fees are user inputs. A number check blocks explanations that invent figures. No API key is required.
+**Approach.** Load the official USITC HTS (2026 Revision 23, effective 10 November 2026). Suggest codes from 15,980 CBP New York classification rulings (2017 to October 2026): similar rulings vote for a code, and a small bonus applies when the official HTS article text also matches. Every suggestion cites its rulings. Duty and landed cost are calculated in Python for China, Mexico, Canada, India and Vietnam, with extra duties (Section 232 metals, Section 301, Section 338) from a dated table where every rule links to its HTS Chapter 99 note or CBP CSMS message; anything the code cannot decide is flagged needs review. Freight and fees are user inputs. A number check blocks explanations that invent figures. No API key is required.
 
 **Test.** Strict time split: model built from rulings before 2026-07-01, scored once on 494 later letters with every code, heading, chapter and ruling number removed. Settings were tuned on a separate earlier window.
 
@@ -17,6 +17,6 @@
 
 Most of the improvement over the first version came from using 15,467 rulings instead of 801; the method changes added about 5 points. A second split (train before 2025, test 2025, not used for tuning) gave 45.2% / 62.4% at 8-digit. Confidence is informative: under 30% confidence the first suggestion was right 34% of the time, and above 50% it was right 28 of 28 times.
 
-**Limits.** Wrong on the first suggestion more than half the time, so it is a cited shortlist with a "needs review" flag, not a classifier to trust blindly. Section 301, 232, IEEPA and AD/CVD duties are not included. Not legal advice.
+**Limits.** Wrong on the first suggestion more than half the time, so it is a cited shortlist with a "needs review" flag, not a classifier to trust blindly. Extra-duty rates are as of 2 December 2026 and need updating as tariffs change; AD/CVD duties are not included. Not legal advice.
 
 Source of the scores: `outputs/accuracy.json`, produced by `scripts/run_accuracy.py`.
