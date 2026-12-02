@@ -1,0 +1,9 @@
+[client]
+# "minimal" hides the Deploy button and the dev menu, so nothing gets published by accident.
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"

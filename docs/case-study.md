@@ -1,14 +1,22 @@
-# Case study (Phase 1) — Tariff & Landed-Cost Copilot
+# Case study: Tariff & Landed-Cost Copilot
 
 **Problem.** Mid-size US buyers need a first look at tariff classification and base duty by country of origin. Chat tools can guess a code, but they cannot show how often they are right on real CBP rulings, or add official rates in code.
 
-**Approach.** Load the official USITC HTS (2026 Revision 23, effective 10 November 2026). Suggest codes by TF-IDF retrieval over New York CBP classification rulings. Calculate duty and landed cost in Python. Freight and fees are user inputs. A number check blocks explanations that invent figures. No API key is required.
+**Approach.** Load the official USITC HTS (2026 Revision 23, effective 10 November 2026). Suggest codes from 15,980 CBP New York classification rulings (2017 to October 2026): similar rulings vote for a code, and a small bonus applies when the official HTS article text also matches. Every suggestion cites its rulings. Duty and landed cost are calculated in Python. Freight and fees are user inputs. A number check blocks explanations that invent figures. No API key is required.
 
-**Result (held-out letters dated 1 July–9 October 2026, n = 494):**
+**Test.** Strict time split: model built from rulings before 2026-07-01, scored once on 494 later letters with every code, heading, chapter and ruling number removed. Settings were tuned on a separate earlier window.
 
-- 8-digit top-1 / top-3: **25.7% / 36.6%**, versus 11.1% / 17.4% using only official HTS article text, and 2.6% / 6.5% guessing the most common code.
-- 10-digit top-1 / top-3: 18.8% / 29.6%.
+**Result (n = 494):**
 
-**Limit.** The shortlist beats the baselines but is not accurate enough to use without review. Section 301, 232, IEEPA, and AD/CVD are not in this phase. Not legal advice.
+| | 8-digit top-1 / top-3 | 10-digit top-1 / top-3 |
+|---|---:|---:|
+| This app | **45.3% / 63.2%** | 35.6% / 48.2% |
+| First version (2026 rulings only) | 25.9% / 36.6% | 19.0% / 30.0% |
+| HTS article text only | 10.9% / 17.2% | 0.0% / 0.2% |
+| Most common code | 2.6% / 5.1% | 2.6% / 2.8% |
+
+Most of the improvement over the first version came from using 15,467 rulings instead of 801; the method changes added about 5 points. A second split (train before 2025, test 2025, not used for tuning) gave 45.2% / 62.4% at 8-digit. Confidence is informative: under 30% confidence the first suggestion was right 34% of the time, and above 50% it was right 28 of 28 times.
+
+**Limits.** Wrong on the first suggestion more than half the time, so it is a cited shortlist with a "needs review" flag, not a classifier to trust blindly. Section 301, 232, IEEPA and AD/CVD duties are not included. Not legal advice.
 
 Source of the scores: `outputs/accuracy.json`, produced by `scripts/run_accuracy.py`.

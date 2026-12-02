@@ -50,3 +50,11 @@ def test_eight_digit_holding_matches_ten_digit_header():
 def test_redact_strips_codes():
     assert "[code]" in redact_answer("classified in 8481.90.3000 HTSUS")
     assert not HTS_RE.search(redact_answer("classified in 8481.90.3000 HTSUS"))
+
+
+def test_chapter99_addon_lines_do_not_make_it_multi():
+    text = SAMPLE.replace("TARIFF NO.: 8481.90.3000", "TARIFF NO.: 8481.90.3000, 9903.88.03")
+    row = parse_ruling_text("N365078", text)
+    assert row["status"] == "clean_primary"
+    assert row["hts"] == "8481.90.3000"
+    assert not row["answer_leaked"]

@@ -27,6 +27,11 @@ REQUEST_RE = re.compile(
     r"you requested a tariff classification ruling[^.]*\.\s*",
     re.I,
 )
+HEADING_REF_RE = re.compile(
+    r"\b(?:sub)?headings?\s+\d{4}(?:\s*(?:,|and|or|through|to)\s*(?:and\s+)?\d{4})*\b", re.I
+)
+CHAPTER_REF_RE = re.compile(r"\bchapters?\s+\d{1,2}\b", re.I)
+RULING_REF_RE = re.compile(r"\b(?:(?:NY|HQ)\s+)?[NHKLJ]\d{5,6}\b|\b(?:NY|HQ)\s+\d{6}\b")
 ORIGIN_RE = re.compile(r"\bfrom\s+([A-Z][A-Za-z .'-]+?)\s*\.?\s*$")
 
 
@@ -110,6 +115,11 @@ def redact_answer(text: str) -> str:
     text = re.sub(r"\bHTSUS\b", "the tariff schedule", text)
     text = re.sub(r"\bHTS\b", "the tariff schedule", text)
     text = HTS_RE.sub("[code]", text)
+    # Bare heading / chapter / ruling-number references can also give the answer away
+    # (e.g. "classified in heading 8703"), so they are removed whatever their value.
+    text = HEADING_REF_RE.sub("the heading", text)
+    text = CHAPTER_REF_RE.sub("the chapter", text)
+    text = RULING_REF_RE.sub("a prior ruling", text)
     text = re.sub(
         r"the (?:column one, )?general rate of duty[^.]*\.",
         "",
@@ -148,10 +158,23 @@ def parse_ruling_text(ruling_number: str, text: str, ruling_date: str = "", sour
     subject = extract_subject(text)
     merchandise = extract_merchandise(text)
     query = query_text(subject, merchandise)
+    # Chapter 98/99 lines are add-on programs (Section 301, duty relief), not the product's classification.
+    core = [c for c in header if c[:2] not in ("98", "99")]
     status = "fail"
+    label = ""
     if len(header) == 1:
         if not holding or _codes_agree(header[0], holding):
             status = "clean_single"
+            label = header[0]
+        else:
+            status = "header_holding_mismatch"
+    elif len(header) > 1 and len(core) == 1:
+        core_holding = [c for c in holding if c[:2] not in ("98", "99")]
+        if not core_holding or _codes_agree(core[0], core_holding):
+            # One product code plus Chapter 98/99 add-on lines. Kept apart from
+            # clean_single so the original held-out test set stays identical.
+            status = "clean_primary"
+            label = core[0]
         else:
             status = "header_holding_mismatch"
     elif len(header) > 1:
@@ -164,8 +187,8 @@ def parse_ruling_text(ruling_number: str, text: str, ruling_date: str = "", sour
         "ruling_date": ruling_date,
         "source_url": source_url or f"https://rulings.cbp.gov/ruling/{ruling_number}",
         "status": status,
-        "hts": header[0] if len(header) == 1 else "",
-        "hts8": hts8(header[0]) if len(header) == 1 else "",
+        "hts": label,
+        "hts8": hts8(label) if label else "",
         "header_codes": header,
         "holding_codes": holding,
         "n_header": len(header),

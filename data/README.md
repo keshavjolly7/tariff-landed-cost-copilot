@@ -9,14 +9,13 @@ All primary data are U.S. government works. Cite the agency. Do not imply endors
 - Manifest (`raw/hts/manifest.json`) records the revision, effective date, and when this copy was refreshed.
 - Refresh: `python scripts/refresh_hts.py`
 
-## CBP CROSS rulings (New York classification, 2026)
+## CBP CROSS rulings (New York classification, 2017-01-04 to 2026-10-09)
 
-- Index: `raw/rulings/ny2026_ids.json` (ruling numbers, dates, subjects).
-- Processed pairs used by the app and the accuracy test: `processed/rulings_parsed.csv`.
-  Each row is a description (with the answer redacted) and the holding HTS code.
-- Full letter texts are not stored in git. To re-parse from the letters:
-  `python scripts/download_rulings.py` then rebuild the processed file.
+- Indexes: `raw/rulings/ny2017_2025_ids.json` (17,412 letters) and `raw/rulings/ny2026_ids.json` (1,565 letters): ruling numbers, dates, subjects. 18,977 in total.
+- Processed table used by the app and the accuracy test: `processed/rulings_parsed.csv`. Each row is a description (with tariff codes, headings, chapters and ruling numbers redacted) plus the code from the holding.
+  - `clean_single`: one header code that agrees with the holding (10,493 letters).
+  - `clean_primary`: one non-Chapter-98/99 code plus Chapter 98/99 add-on lines (5,487 letters).
+  - everything else (multi-item or disagreeing letters) is kept in the table but not used.
+- Full letter texts (about 110 MB) are not stored in git or the zip. To rebuild: `python scripts/download_rulings.py`, then `python scripts/build_processed.py` (this reproduces the processed table byte for byte).
 
-Source of the letters: U.S. Customs and Border Protection, Customs Rulings Online Search System,
-https://rulings.cbp.gov. A public bulk listing was used to collect the 2026 New York classification
-ruling numbers; wording is CBP's.
+Where the text came from: U.S. Customs and Border Protection, CROSS, https://rulings.cbp.gov. CBP offers no bulk download and its search page blocks scripts, so the ruling numbers and full letter text were collected through the public AMCROSS export (amcross.us), at 200 letters per request with pauses. The letter text was compared with CBP's official ruling API on a sample and matched. The wording belongs to CBP and is public domain; AMCROSS's own software is not used or copied. Please keep the pauses if you re-run the download.

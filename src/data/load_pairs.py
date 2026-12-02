@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -13,6 +14,7 @@ def _truthy(v) -> bool:
 
 
 def load_pairs(path: str | Path = DEFAULT_CSV, clean_only: bool = False) -> list[dict]:
+    csv.field_size_limit(min(sys.maxsize, 2**31 - 1))   # long letters; also safe on Windows
     path = Path(path)
     with path.open(encoding="utf-8", newline="") as f:
         rows = []
