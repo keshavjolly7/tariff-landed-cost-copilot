@@ -2,7 +2,7 @@
 
 A free, no-API-key app for a US buyer who needs a first look at **how a part might be classified** and **what the official base duty would be** from China, Mexico or Canada.
 
-It is **decision support, not customs or legal advice**. The navy banner at the top is an original SVG of a port and container ship, bundled in `assets/` and loaded locally; the app does not fetch images from the internet. Codes are suggestions, each with the past CBP rulings behind it. Every duty dollar is calculated in code from the official tariff schedule, not by an AI.
+It is **decision support, not customs or legal advice**. The banner is a real photograph of the container yard at the Port of Long Beach / Los Angeles, taken on 2 November 2006 by Charles Csavossy of U.S. Customs and Border Protection. It is a U.S. government work and is in the public domain (17 U.S.C. § 105). The cropped file is bundled in `assets/hero-port.jpg` and loaded locally; the app does not fetch images from the internet. Source: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Port_of_Long_Beach,_California_-4.jpg). See `assets/PHOTO_CREDIT.txt`. The worksheet is styled like a customs entry summary (CBP Form 7501), but this is an unofficial tool and **not** a CBP form or a CBP, USITC, or U.S. government product. Codes are suggestions, each with the past CBP rulings behind it. Every duty dollar is calculated in code from the official tariff schedule, not by an AI.
 
 ![Result screen](docs/screenshots/02-classify-result.png)
 
@@ -103,6 +103,7 @@ python -m streamlit run app.py
 - `src/data/parse_rulings.py` description and code extraction, with answer redaction
 - `scripts/` downloaders, processing, accuracy run and the tuning experiments
 - `app.py` Streamlit interface; `.streamlit/config.toml` hides the Deploy button
+- `assets/hero-port.jpg` banner photograph; `assets/PHOTO_CREDIT.txt` source and licence; `assets/shipping-lanes.svg` the trade-lane diagram
 - `docs/assumptions.md` limits a user should know; `docs/case-study.md` one-page summary
 
 The git identity in this repository is a **placeholder** and must be changed before any push. Do not commit API keys (`.env` is gitignored). Nothing is published until the owner explicitly says so.

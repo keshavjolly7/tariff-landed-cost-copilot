@@ -1,0 +1,16 @@
+Banner photograph for the Tariff & Landed-Cost Copilot
+
+Title: Port of Long Beach, California
+Subject: Container yard at the Port of Los Angeles / Long Beach
+Photographer: Charles Csavossy, U.S. Customs and Border Protection
+Date: 2 November 2006
+Licence: Public domain. U.S. government work (17 U.S.C. § 105).
+Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Port_of_Long_Beach,_California_-4.jpg
+Original CBP source listed on Commons:
+http://www.cbp.gov/xp/cgov/newsroom/multimedia/photo_gallery/afc/field_ops/inspectors_seaports/cs_photo32.xml
+
+The file in this repository (assets/hero-port.jpg) is a cropped and compressed
+copy of that public-domain photograph. Cropping and compression do not add
+copyright. The photograph is used as a background only. This app is unofficial
+and is not a CBP, USITC, or U.S. government product. Do not use a CBP seal or
+logo with this image.

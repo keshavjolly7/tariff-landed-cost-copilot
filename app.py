@@ -127,14 +127,14 @@ def landed_chart(countries: list[dict]):
             y=alt.Y("Country:N", sort="-x", title=None),
             color=alt.Color(
                 "Highlight:N",
-                scale=alt.Scale(domain=["Lowest", "Other"], range=["#1A9A8A", "#0B2545"]),
+                scale=alt.Scale(domain=["Lowest", "Other"], range=["#E24A0F", "#2F5F7A"]),
                 legend=None,
             ),
             tooltip=["Country", alt.Tooltip("Landed cost:Q", format="$,.2f")],
         )
-        .properties(height=150)
+        .properties(height=180)
         .configure_view(strokeWidth=0)
-        .configure_axis(labelColor="#0B2545", titleColor="#5B6B7C", gridColor="#E3EAF0", domainColor="#D5DEE8")
+        .configure_axis(labelColor="#1A2832", titleColor="#5C6B75", gridColor="#E3E7EB", domainColor="#C5CDD3")
     )
 
 
@@ -142,7 +142,7 @@ def year_chart(by_year: dict):
     df = pd.DataFrame({"Year": list(by_year.keys()), "Rulings": list(by_year.values())})
     return (
         alt.Chart(df)
-        .mark_bar(size=22, cornerRadiusEnd=3, color="#0B2545")
+        .mark_bar(size=22, cornerRadiusEnd=3, color="#2F5F7A")
         .encode(
             x=alt.X("Year:N", title=None, sort=None),
             y=alt.Y("Rulings:Q", title="Rulings in the live index"),
@@ -150,7 +150,7 @@ def year_chart(by_year: dict):
         )
         .properties(height=220)
         .configure_view(strokeWidth=0)
-        .configure_axis(labelColor="#0B2545", titleColor="#5B6B7C", gridColor="#E3EAF0", domainColor="#D5DEE8")
+        .configure_axis(labelColor="#1A2832", titleColor="#5C6B75", gridColor="#E3E7EB", domainColor="#C5CDD3")
     )
 
 
@@ -165,10 +165,37 @@ st.markdown(theme.kpi_html(index["n"], index["first"], index["last"], top3_kpi, 
 tab_class, tab_proof, tab_about = st.tabs(["Classify & cost", "Accuracy test", "About the data"])
 
 with tab_class:
-    left, right = st.columns(2, gap="large")
-    with left:
+    prior = st.session_state.get("run") or {}
+    suggested_hts = None
+    if prior.get("ok"):
+        suggested_hts = ((prior.get("pred") or {}).get("suggestions") or [{}])[0].get("hts")
+
+    with st.container(border=True):
+        st.markdown(theme.form_header_html(), unsafe_allow_html=True)
+        b2, b3, b4, b5, b6 = st.columns(5)
+        with b2:
+            with st.container(border=True):
+                st.markdown(theme.field_label("2", "Value (USD)"), unsafe_allow_html=True)
+                entered = st.number_input("Entered value (USD)", min_value=0.0, value=1000.0, step=50.0, label_visibility="collapsed")
+        with b3:
+            with st.container(border=True):
+                st.markdown(theme.field_label("3", "Quantity"), unsafe_allow_html=True)
+                qty = st.number_input("Quantity (only for per-unit rates)", min_value=0.0, value=0.0, step=1.0, label_visibility="collapsed")
+        with b4:
+            with st.container(border=True):
+                st.markdown(theme.field_label("4", "Freight"), unsafe_allow_html=True)
+                freight = st.number_input("Freight (USD)", min_value=0.0, value=0.0, step=10.0, label_visibility="collapsed")
+        with b5:
+            with st.container(border=True):
+                st.markdown(theme.field_label("5", "Insurance"), unsafe_allow_html=True)
+                insurance = st.number_input("Insurance (USD)", min_value=0.0, value=0.0, step=10.0, label_visibility="collapsed")
+        with b6:
+            with st.container(border=True):
+                st.markdown(theme.field_label("6", "Other fees"), unsafe_allow_html=True)
+                fees = st.number_input("Other fees (USD)", min_value=0.0, value=0.0, step=5.0, label_visibility="collapsed")
+        st.caption("Quantity is only needed for per-unit rates. Freight, insurance and fees are never invented; leave them at 0 to compare duty only.")
         with st.container(border=True):
-            st.markdown(theme.step_heading("1", "Describe the part"), unsafe_allow_html=True)
+            st.markdown(theme.field_label("1", "Description of merchandise"), unsafe_allow_html=True)
             choice = st.selectbox("Start from an example", list(EXAMPLES), index=0)
             if st.session_state.get("_example") != choice:
                 st.session_state["_example"] = choice
@@ -177,19 +204,9 @@ with tab_class:
             st.text_area(
                 "What it is, what it is made of, and what it does.",
                 key="desc",
-                height=168,
+                height=120,
             )
-    with right:
-        with st.container(border=True):
-            st.markdown(theme.step_heading("2", "Cost inputs"), unsafe_allow_html=True)
-            c1, c2 = st.columns(2)
-            entered = c1.number_input("Entered value (USD)", min_value=0.0, value=1000.0, step=50.0)
-            qty = c2.number_input("Quantity (only for per-unit rates)", min_value=0.0, value=0.0, step=1.0)
-            f1, f2, f3 = st.columns(3)
-            freight = f1.number_input("Freight (USD)", min_value=0.0, value=0.0, step=10.0)
-            insurance = f2.number_input("Insurance (USD)", min_value=0.0, value=0.0, step=10.0)
-            fees = f3.number_input("Other fees (USD)", min_value=0.0, value=0.0, step=5.0)
-            st.caption("Freight, insurance and fees are never invented. Leave them at 0 to compare duty only.")
+        st.markdown(theme.display_fields_html(suggested_hts), unsafe_allow_html=True)
 
     clicked = st.button("Suggest codes and compare landed cost", type="primary", width="stretch")
     if clicked:
@@ -213,6 +230,7 @@ with tab_class:
                     other_fees=fees,
                 )
                 st.session_state["run"] = {"ok": True, "pred": pred, "costs": costs, "ex": explain(pred, costs)}
+            st.rerun()
 
     run = st.session_state.get("run")
     if not run:
@@ -246,11 +264,11 @@ with tab_class:
         st.markdown(theme.section_label("Suggested tariff codes", "Top 3 from similar CBP CROSS rulings, with confidence."), unsafe_allow_html=True)
         st.markdown(theme.code_cards_html(pred["suggestions"], pct), unsafe_allow_html=True)
 
-        st.markdown(theme.section_label(f"Landed cost for {costs['hts']}", short_desc(costs.get("description") or "")), unsafe_allow_html=True)
-        st.markdown(theme.cost_cards_html(costs["countries"], money), unsafe_allow_html=True)
+        st.markdown(theme.duty_sheet_html(costs, money, short_desc(costs.get("description") or "", 220)), unsafe_allow_html=True)
         chart = landed_chart(costs["countries"])
         if chart is not None:
             st.altair_chart(chart, width="stretch", theme=None)
+        st.markdown(theme.lane_map_html(), unsafe_allow_html=True)
         st.caption(
             f"Source: {costs['schedule']['source']}, {costs['schedule']['release_title']}, "
             f"effective {costs['schedule']['effective_date']}."
@@ -359,3 +377,5 @@ with tab_about:
             index["first"],
             index["last"],
         ), unsafe_allow_html=True)
+
+st.markdown(theme.footer_html(), unsafe_allow_html=True)

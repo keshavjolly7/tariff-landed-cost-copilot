@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 250" width="980" height="250" role="img" aria-labelledby="laneTitle laneDesc">
+  <title id="laneTitle">Trade lanes into the United States</title>
+  <desc id="laneDesc">Schematic map of trade lanes from China across the Pacific, and from Mexico and Canada, into the United States.</desc>
+  <rect width="980" height="250" fill="#EEF1F3"/>
+  <g stroke="#D5DCE1" stroke-width="1" fill="none">
+    <line x1="0" y1="50" x2="980" y2="50"/>
+    <line x1="0" y1="100" x2="980" y2="100"/>
+    <line x1="0" y1="150" x2="980" y2="150"/>
+    <line x1="0" y1="200" x2="980" y2="200"/>
+    <line x1="196" y1="16" x2="196" y2="216"/>
+    <line x1="392" y1="16" x2="392" y2="216"/>
+    <line x1="588" y1="16" x2="588" y2="216"/>
+    <line x1="784" y1="16" x2="784" y2="216"/>
+  </g>
+  <text x="400" y="108" fill="#8A9AA3" font-size="11" letter-spacing="2.2" text-anchor="middle" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif">PACIFIC OCEAN</text>
+  <path d="M78,58 C108,36 150,40 172,68 C188,88 186,118 168,142 C154,164 122,178 92,172 C62,166 50,130 56,100 C60,78 62,66 78,58 Z" fill="#B8C5CE" stroke="#5E7480" stroke-width="1.15"/>
+  <path d="M620,30 C690,14 790,16 880,40 C925,52 930,78 880,92 C820,86 750,84 690,96 C655,102 625,90 610,72 C600,54 600,38 620,30 Z" fill="#B8C5CE" stroke="#5E7480" stroke-width="1.15"/>
+  <path d="M615,92 C690,80 780,82 865,98 C910,110 908,138 860,150 C790,164 720,160 670,150 C640,144 618,140 608,130 C598,116 600,100 615,92 Z" fill="#9AAEB9" stroke="#5E7480" stroke-width="1.15"/>
+  <path d="M630,152 C675,148 715,160 728,186 C736,206 720,230 690,236 C658,242 640,220 628,198 C616,176 612,158 630,152 Z" fill="#B8C5CE" stroke="#5E7480" stroke-width="1.15"/>
+  <path d="M178,108 C310,48 480,48 605,118" fill="none" stroke="#E24A0F" stroke-width="2.7" stroke-linecap="round"/>
+  <polygon points="605,118 588,112 590,126" fill="#E24A0F"/>
+  <path d="M690,195 C675,175 650,148 622,128" fill="none" stroke="#2F5F7A" stroke-width="2.4" stroke-linecap="round"/>
+  <polygon points="622,128 628,142 614,138" fill="#2F5F7A"/>
+  <path d="M760,72 C740,92 690,112 628,120" fill="none" stroke="#2F5F7A" stroke-width="2.4" stroke-dasharray="7 4" stroke-linecap="round"/>
+  <polygon points="628,120 618,110 622,126" fill="#2F5F7A"/>
+  <circle cx="178" cy="108" r="6.5" fill="#E24A0F" stroke="#fff" stroke-width="2"/>
+  <text x="178" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2832" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif">China</text>
+  <circle cx="618" cy="122" r="7" fill="#1A3344" stroke="#fff" stroke-width="2"/>
+  <text x="700" y="128" text-anchor="start" font-size="13" font-weight="700" fill="#1A2832" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif">United States</text>
+  <circle cx="760" cy="70" r="6.5" fill="#2F5F7A" stroke="#fff" stroke-width="2"/>
+  <text x="760" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2832" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif">Canada</text>
+  <circle cx="692" cy="200" r="6.5" fill="#2F5F7A" stroke="#fff" stroke-width="2"/>
+  <text x="710" y="234" text-anchor="start" font-size="13" font-weight="700" fill="#1A2832" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif">Mexico</text>
+  <text x="16" y="22" fill="#1A3344" font-size="13" font-weight="700" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif">Trade lanes compared</text>
+  <text x="16" y="40" fill="#5C6B75" font-size="11" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif">China, Mexico and Canada into the United States. Schematic, not a chart of volumes.</text>
+  <g transform="translate(16,242)" font-family="Segoe UI, Calibri, Helvetica Neue, Arial, sans-serif" font-size="11" fill="#5C6B75">
+    <line x1="0" y1="-3" x2="28" y2="-3" stroke="#E24A0F" stroke-width="2.6" stroke-linecap="round"/>
+    <text x="34" y="1">China (Pacific)</text>
+    <line x1="160" y1="-3" x2="188" y2="-3" stroke="#2F5F7A" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="194" y="1">Mexico</text>
+    <line x1="268" y1="-3" x2="296" y2="-3" stroke="#2F5F7A" stroke-width="2.4" stroke-dasharray="7 4" stroke-linecap="round"/>
+    <text x="302" y="1">Canada</text>
+  </g>
+</svg>
