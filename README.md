@@ -106,4 +106,7 @@ python -m streamlit run app.py
 - `assets/hero-port.jpg` banner photograph; `assets/PHOTO_CREDIT.txt` source and licence; `assets/shipping-lanes.svg` the trade-lane diagram
 - `docs/assumptions.md` limits a user should know; `docs/case-study.md` one-page summary
 
-The git identity in this repository is a **placeholder** and must be changed before any push. Do not commit API keys (`.env` is gitignored). Nothing is published until the owner explicitly says so.
+Do not commit API keys (`.env` is gitignored).
+
+## Author
+**Keshav Jolly** · [LinkedIn](https://www.linkedin.com/in/keshav-jolly-94902b2b7/)
