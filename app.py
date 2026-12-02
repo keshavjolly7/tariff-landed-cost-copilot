@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -14,10 +16,10 @@ from src.copilot.explain import LOW_CONFIDENCE, explain
 from src.data.load_pairs import load_pairs
 from src.tariff.landed_cost import compare_countries
 from src.tariff.schedule import TariffSchedule
+from src.ui import theme
 
 ROOT = Path(__file__).resolve().parent
 ACCURACY = ROOT / "outputs" / "accuracy.json"
-ACCURACY_PHASE1 = ROOT / "outputs" / "accuracy_phase1.json"
 
 EXAMPLES = {
     "(type your own)": "",
@@ -27,12 +29,16 @@ EXAMPLES = {
     "Electronics": "Lithium-ion battery pack, 12 volt, rechargeable, for a cordless power tool.",
 }
 
-st.set_page_config(page_title="Tariff & Landed-Cost Copilot", layout="wide")
-# Belt and braces on top of .streamlit/config.toml: no Deploy button, no dev menu.
+st.set_page_config(
+    page_title="Tariff & Landed-Cost Copilot",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 st.markdown(
     "<style>[data-testid='stAppDeployButton'],.stDeployButton,#MainMenu{display:none!important}</style>",
     unsafe_allow_html=True,
 )
+st.markdown(f"<style>{theme.stylesheet()}</style>", unsafe_allow_html=True)
 
 
 @st.cache_resource(show_spinner="Loading tariff schedule…")
@@ -50,6 +56,13 @@ def load_model():
     return model, {"n": len(rows), "first": dates[0], "last": dates[-1], "by_year": dict(sorted(by_year.items()))}
 
 
+@st.cache_data(show_spinner=False)
+def load_accuracy() -> dict | None:
+    if not ACCURACY.exists():
+        return None
+    return json.loads(ACCURACY.read_text(encoding="utf-8"))
+
+
 def pct(x, digits: int = 1) -> str:
     return f"{float(x) * 100:.{digits}f}%"
 
@@ -58,130 +71,25 @@ def money(x) -> str:
     return "" if x is None else f"${x:,.2f}"
 
 
-schedule = load_schedule()
-model, index = load_model()
+def short_desc(text: str, n: int = 140) -> str:
+    t = " ".join((text or "").split())
+    t = re.sub(r"(?:\bOther:?\s*)+", "", t)
+    t = re.sub(r"[\s:]+$", "", t)
+    if len(t) <= n:
+        return t
+    return t[:n].rsplit(" ", 1)[0] + "…"
 
-st.title("Tariff & Landed-Cost Copilot")
-st.caption(
-    "Official USITC tariff rates + real CBP CROSS rulings. Free to run, no API key. "
-    "Decision support, not customs or legal advice."
-)
 
-with st.sidebar:
-    st.markdown("### Tariff schedule")
-    st.write(schedule.release_title)
-    st.write(f"Effective {schedule.effective_date}")
-    st.markdown("### Ruling index")
-    st.write(f"{index['n']:,} CBP rulings, issued {index['first']} to {index['last']}")
-    st.info(
-        "Base Column 1 and USMCA special rates only. "
-        "Section 301, 232, IEEPA and AD/CVD duties are not included yet."
-    )
-
-tab_class, tab_proof, tab_about = st.tabs(["Classify & cost", "Accuracy test", "About the data"])
-
-with tab_class:
-    st.subheader("Part description")
-    choice = st.selectbox("Start from an example", list(EXAMPLES), index=0)
-    if st.session_state.get("_example") != choice:
-        st.session_state["_example"] = choice
-        if EXAMPLES[choice]:
-            st.session_state["desc"] = EXAMPLES[choice]
-    desc = st.text_area(
-        "Describe the part the way a buyer would: what it is, what it is made of, what it does.",
-        key="desc",
-        height=120,
-    )
-    c1, c2 = st.columns(2)
-    entered = c1.number_input("Entered value (USD)", min_value=0.0, value=1000.0, step=50.0)
-    qty = c2.number_input("Quantity (only needed for per-unit rates)", min_value=0.0, value=0.0, step=1.0)
-    f1, f2, f3 = st.columns(3)
-    freight = f1.number_input("Freight (USD, you enter)", min_value=0.0, value=0.0, step=10.0)
-    insurance = f2.number_input("Insurance (USD, you enter)", min_value=0.0, value=0.0, step=10.0)
-    fees = f3.number_input("Other fees (USD, you enter)", min_value=0.0, value=0.0, step=5.0)
-    st.caption("Freight, insurance and fees are never invented. Leave them at 0 to compare duty only.")
-
-    if st.button("Suggest codes and compare landed cost", type="primary"):
-        if not desc.strip():
-            st.warning("Enter a part description first.")
-        else:
-            pred = model.suggest(desc.strip(), top_n=3)
-            if not pred.get("suggestions"):
-                st.error(pred.get("reason") or "No suggestion.")
-            else:
-                top = pred["suggestions"][0]
-                costs = compare_countries(
-                    schedule,
-                    top["hts"],
-                    entered_value=entered,
-                    quantity=qty if qty > 0 else None,
-                    freight=freight,
-                    insurance=insurance,
-                    other_fees=fees,
-                )
-                ex = explain(pred, costs)
-
-                st.markdown("#### Result")
-                conf8 = pred["suggestions_8digit"][0]["confidence"] if pred.get("suggestions_8digit") else top["score"]
-                m1, m2, m3 = st.columns(3)
-                m1.metric("Suggested code", top["hts"])
-                m2.metric("Confidence (8-digit duty line)", pct(conf8))
-                m3.metric("Supporting rulings", top["support"])
-                if conf8 < LOW_CONFIDENCE:
-                    st.warning("Low confidence: the closest rulings disagree. Treat these codes as a shortlist and have a broker confirm.")
-                st.markdown(ex["text"])
-                if ex["guard"]["ok"]:
-                    st.success("Number check passed: every number, tariff code, date and ruling ID in the text above was returned by the tools shown below.")
-                else:
-                    st.error("Number check failed: the generated wording was blocked. Tool results are shown below.")
-
-                st.markdown("#### Top 3 tariff codes (10-digit) from similar CROSS rulings")
-                rows = []
-                for i, s in enumerate(pred["suggestions"], start=1):
-                    rows.append(
-                        {
-                            "Rank": i,
-                            "HTS (10-digit)": s["hts"],
-                            "Duty line (8-digit)": s["hts8"],
-                            "Confidence": pct(s["score"]),
-                            "Supporting rulings": s["support"],
-                            "Cited rulings": ", ".join(r["ruling_number"] for r in s.get("rulings", [])[:3]),
-                        }
-                    )
-                st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
-                cited = {r["ruling_number"]: r for s in pred["suggestions"] for r in s.get("rulings", [])}
-                if cited:
-                    st.markdown("**Cited rulings (CBP CROSS):**")
-                    for num, r in list(cited.items())[:6]:
-                        st.markdown(f"- [{num}]({r['source_url']}), {r['ruling_date']}: {r['subject'][:110]}")
-
-                st.markdown(f"#### Landed cost for {costs['hts']}")
-                if costs.get("description"):
-                    st.caption(costs["description"][:400])
-                cost_rows = [
-                    {
-                        "Country": c["origin_name"],
-                        "Rate used": c.get("rate_raw") or "",
-                        "Duty": money(c.get("duty")),
-                        "Landed cost": money(c.get("landed_cost")),
-                        "Note": c.get("treatment_note") or c.get("reason") or "",
-                    }
-                    for c in costs["countries"]
-                ]
-                st.dataframe(pd.DataFrame(cost_rows), hide_index=True, width="stretch")
-                st.caption(
-                    f"Source: {costs['schedule']['source']}, {costs['schedule']['release_title']}, "
-                    f"effective {costs['schedule']['effective_date']}."
-                )
-                with st.expander("What is not included"):
-                    for line in costs["exclusions"]:
-                        st.write(f"- {line}")
-                with st.expander("Nearest rulings used in the vote"):
-                    nb = pd.DataFrame(pred.get("neighbors") or [])
-                    if not nb.empty:
-                        nb["similarity"] = nb["similarity"].map(pct)
-                        nb = nb.rename(columns={"ruling_number": "Ruling", "ruling_date": "Date", "hts": "HTS", "subject": "Subject", "similarity": "Similarity"})
-                        st.dataframe(nb[["Ruling", "Date", "HTS", "Similarity", "Subject"]], hide_index=True, width="stretch")
+def pretty_date(iso: str) -> str:
+    parts = (iso or "").split("-")
+    if len(parts) != 3:
+        return iso or ""
+    months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+    try:
+        y, m, d = int(parts[0]), int(parts[1]), int(parts[2])
+        return f"{d} {months[m - 1]} {y}"
+    except (ValueError, IndexError):
+        return iso
 
 
 def acc_row(name: str, level: str, m: dict) -> dict:
@@ -197,12 +105,187 @@ def acc_row(name: str, level: str, m: dict) -> dict:
     }
 
 
+def landed_chart(countries: list[dict]):
+    rows = []
+    computable = [c for c in countries if c.get("computable") and c.get("landed_cost") is not None]
+    cheapest = min((c["landed_cost"] for c in computable), default=None)
+    for c in computable:
+        rows.append(
+            {
+                "Country": c["origin_name"],
+                "Landed cost": c["landed_cost"],
+                "Highlight": "Lowest" if c["landed_cost"] == cheapest else "Other",
+            }
+        )
+    if not rows:
+        return None
+    return (
+        alt.Chart(pd.DataFrame(rows))
+        .mark_bar(size=28, cornerRadiusEnd=4)
+        .encode(
+            x=alt.X("Landed cost:Q", axis=alt.Axis(format="$,.0f", title="Landed cost (USD)")),
+            y=alt.Y("Country:N", sort="-x", title=None),
+            color=alt.Color(
+                "Highlight:N",
+                scale=alt.Scale(domain=["Lowest", "Other"], range=["#1A9A8A", "#0B2545"]),
+                legend=None,
+            ),
+            tooltip=["Country", alt.Tooltip("Landed cost:Q", format="$,.2f")],
+        )
+        .properties(height=150)
+        .configure_view(strokeWidth=0)
+        .configure_axis(labelColor="#0B2545", titleColor="#5B6B7C", gridColor="#E3EAF0", domainColor="#D5DEE8")
+    )
+
+
+def year_chart(by_year: dict):
+    df = pd.DataFrame({"Year": list(by_year.keys()), "Rulings": list(by_year.values())})
+    return (
+        alt.Chart(df)
+        .mark_bar(size=22, cornerRadiusEnd=3, color="#0B2545")
+        .encode(
+            x=alt.X("Year:N", title=None, sort=None),
+            y=alt.Y("Rulings:Q", title="Rulings in the live index"),
+            tooltip=["Year", "Rulings"],
+        )
+        .properties(height=220)
+        .configure_view(strokeWidth=0)
+        .configure_axis(labelColor="#0B2545", titleColor="#5B6B7C", gridColor="#E3EAF0", domainColor="#D5DEE8")
+    )
+
+
+schedule = load_schedule()
+model, index = load_model()
+acc = load_accuracy()
+top3_kpi = pct(acc["methods"]["hybrid_all_years_train"]["top3_8"]) if acc else None
+
+st.markdown(theme.hero_html(), unsafe_allow_html=True)
+st.markdown(theme.kpi_html(index["n"], index["first"], index["last"], top3_kpi, pretty_date(schedule.effective_date)), unsafe_allow_html=True)
+
+tab_class, tab_proof, tab_about = st.tabs(["Classify & cost", "Accuracy test", "About the data"])
+
+with tab_class:
+    left, right = st.columns(2, gap="large")
+    with left:
+        with st.container(border=True):
+            st.markdown(theme.step_heading("1", "Describe the part"), unsafe_allow_html=True)
+            choice = st.selectbox("Start from an example", list(EXAMPLES), index=0)
+            if st.session_state.get("_example") != choice:
+                st.session_state["_example"] = choice
+                if EXAMPLES[choice]:
+                    st.session_state["desc"] = EXAMPLES[choice]
+            st.text_area(
+                "What it is, what it is made of, and what it does.",
+                key="desc",
+                height=168,
+            )
+    with right:
+        with st.container(border=True):
+            st.markdown(theme.step_heading("2", "Cost inputs"), unsafe_allow_html=True)
+            c1, c2 = st.columns(2)
+            entered = c1.number_input("Entered value (USD)", min_value=0.0, value=1000.0, step=50.0)
+            qty = c2.number_input("Quantity (only for per-unit rates)", min_value=0.0, value=0.0, step=1.0)
+            f1, f2, f3 = st.columns(3)
+            freight = f1.number_input("Freight (USD)", min_value=0.0, value=0.0, step=10.0)
+            insurance = f2.number_input("Insurance (USD)", min_value=0.0, value=0.0, step=10.0)
+            fees = f3.number_input("Other fees (USD)", min_value=0.0, value=0.0, step=5.0)
+            st.caption("Freight, insurance and fees are never invented. Leave them at 0 to compare duty only.")
+
+    clicked = st.button("Suggest codes and compare landed cost", type="primary", width="stretch")
+    if clicked:
+        desc = (st.session_state.get("desc") or "").strip()
+        if not desc:
+            st.session_state.pop("run", None)
+            st.warning("Enter a part description first.")
+        else:
+            pred = model.suggest(desc, top_n=3)
+            if not pred.get("suggestions"):
+                st.session_state["run"] = {"ok": False, "reason": pred.get("reason") or "No suggestion."}
+            else:
+                top = pred["suggestions"][0]
+                costs = compare_countries(
+                    schedule,
+                    top["hts"],
+                    entered_value=entered,
+                    quantity=qty if qty > 0 else None,
+                    freight=freight,
+                    insurance=insurance,
+                    other_fees=fees,
+                )
+                st.session_state["run"] = {"ok": True, "pred": pred, "costs": costs, "ex": explain(pred, costs)}
+
+    run = st.session_state.get("run")
+    if not run:
+        st.markdown('<p class="empty-hint">Enter a part, or pick an example, then compare landed cost from China, Mexico and Canada.</p>', unsafe_allow_html=True)
+    elif not run.get("ok"):
+        st.error(run.get("reason") or "No suggestion.")
+    else:
+        pred, costs, ex = run["pred"], run["costs"], run["ex"]
+        top = pred["suggestions"][0]
+        conf8 = pred["suggestions_8digit"][0]["confidence"] if pred.get("suggestions_8digit") else top["score"]
+
+        if conf8 < LOW_CONFIDENCE:
+            st.markdown(theme.badge(
+                    "review",
+                    "Needs human review.",
+                    "The closest rulings disagree. Treat these codes as a shortlist and have a broker confirm.",
+                ), unsafe_allow_html=True)
+        if ex["guard"]["ok"]:
+            st.markdown(theme.badge(
+                    "ok",
+                    "Number check passed.",
+                    "Every number, tariff code, date and ruling ID in the summary was returned by the tools shown here.",
+                ), unsafe_allow_html=True)
+        else:
+            st.markdown(theme.badge(
+                    "bad",
+                    "Number check failed.",
+                    "The generated wording was blocked. Tool results are shown below.",
+                ), unsafe_allow_html=True)
+
+        st.markdown(theme.section_label("Suggested tariff codes", "Top 3 from similar CBP CROSS rulings, with confidence."), unsafe_allow_html=True)
+        st.markdown(theme.code_cards_html(pred["suggestions"], pct), unsafe_allow_html=True)
+
+        st.markdown(theme.section_label(f"Landed cost for {costs['hts']}", short_desc(costs.get("description") or "")), unsafe_allow_html=True)
+        st.markdown(theme.cost_cards_html(costs["countries"], money), unsafe_allow_html=True)
+        chart = landed_chart(costs["countries"])
+        if chart is not None:
+            st.altair_chart(chart, width="stretch", theme=None)
+        st.caption(
+            f"Source: {costs['schedule']['source']}, {costs['schedule']['release_title']}, "
+            f"effective {costs['schedule']['effective_date']}."
+        )
+
+        cited = {r["ruling_number"]: r for s in pred["suggestions"] for r in s.get("rulings", [])}
+        if cited:
+            st.markdown(theme.section_label("Cited rulings (CBP CROSS)"), unsafe_allow_html=True)
+            st.markdown(theme.rulings_html(list(cited.values())[:8]), unsafe_allow_html=True)
+
+        with st.expander("Plain-language summary"):
+            st.markdown(ex["text"])
+        with st.expander("What is not included"):
+            for line in costs["exclusions"]:
+                st.write(f"- {line}")
+        with st.expander("Nearest rulings used in the vote"):
+            nb = pd.DataFrame(pred.get("neighbors") or [])
+            if not nb.empty:
+                nb["similarity"] = nb["similarity"].map(pct)
+                nb = nb.rename(
+                    columns={
+                        "ruling_number": "Ruling",
+                        "ruling_date": "Date",
+                        "hts": "HTS",
+                        "subject": "Subject",
+                        "similarity": "Similarity",
+                    }
+                )
+                st.dataframe(nb[["Ruling", "Date", "HTS", "Similarity", "Subject"]], hide_index=True, width="stretch")
+
 with tab_proof:
-    st.subheader("Held-out accuracy on real CBP rulings")
-    if not ACCURACY.exists():
+    st.markdown(theme.section_label("Held-out accuracy on real CBP rulings"), unsafe_allow_html=True)
+    if not acc:
         st.warning("Run `python scripts/run_accuracy.py` to generate the measured scores.")
     else:
-        acc = json.loads(ACCURACY.read_text(encoding="utf-8"))
         M = acc["methods"]
         h = M["hybrid_all_years_train"]
         st.write(
@@ -237,7 +320,7 @@ with tab_proof:
             "Most of the gain over the first version comes from using many more rulings."
         )
 
-        st.markdown("#### Does a higher confidence mean a better answer?")
+        st.markdown(theme.section_label("Does a higher confidence mean a better answer?"), unsafe_allow_html=True)
         cal = pd.DataFrame(acc["calibration_8digit_top1"])
         cal["Top-1 correct"] = cal["top1"].map(pct)
         cal = cal.rename(columns={"confidence_range": "Confidence", "n": "Letters", "top1_correct": "Correct"})
@@ -245,36 +328,34 @@ with tab_proof:
         s25c = (acc.get("split_train_before_2025_test_2025") or {}).get("calibration_8digit_top1")
         extra = ""
         if s25c:
-            extra = " On the separate 2025 split the same bands were right " + ", ".join(pct(x["top1"], 0) for x in s25c) + " of the time."
-        st.caption("Yes, broadly: low-confidence answers are right far less often than high-confidence ones, which is why low confidence is flagged for review." + extra)
+            extra = " On the separate 2025 split the same bands were right " + ", ".join(
+                pct(x["top1"], 0) for x in s25c
+            ) + " of the time."
+        st.caption(
+            "Yes, broadly: low-confidence answers are right far less often than high-confidence ones, "
+            "which is why low confidence is flagged for review." + extra
+        )
 
         s25 = acc.get("split_train_before_2025_test_2025")
         if s25:
-            st.markdown("#### A second split, not used for tuning")
+            st.markdown(theme.section_label("A second split, not used for tuning"), unsafe_allow_html=True)
             st.write(
                 f"Built on {s25['n_train']:,} rulings from before 2025 and tested on {s25['n_test']:,} letters from 2025: "
                 f"top-1 / top-3 at the 8-digit level {pct(s25['hybrid']['top1_8'])} / {pct(s25['hybrid']['top3_8'])}."
             )
 
-    st.markdown("#### Rulings per year in the live index")
-    st.bar_chart(pd.Series(index["by_year"], name="rulings"))
-    st.caption("The live app indexes every usable ruling through the latest date, including the letters used for testing. The accuracy numbers above exclude them.")
+    st.markdown(theme.section_label("Rulings per year in the live index"), unsafe_allow_html=True)
+    st.altair_chart(year_chart(index["by_year"]), width="stretch", theme=None)
+    st.caption(
+        "The live app indexes every usable ruling through the latest date, including the letters used for testing. "
+        "The accuracy numbers above exclude them."
+    )
 
 with tab_about:
-    st.markdown(
-        f"""
-**Tariff rates** come from the U.S. International Trade Commission Harmonized Tariff Schedule
-({schedule.release_title}, effective {schedule.effective_date}). U.S. government work; cite USITC.
-
-**Classification precedent** comes from {index['n']:,} CBP CROSS New York ruling letters issued
-{index['first']} to {index['last']} that name one clear tariff code. U.S. government work; cite U.S. Customs and
-Border Protection. The letters were collected through the public AMCROSS export and checked against the
-official CBP ruling API on a sample.
-
-**How a suggestion is made.** The app finds the most similar past rulings by word overlap, lets them vote for a
-code, and adds a small bonus when the official HTS article text also matches. Every suggestion cites the rulings behind it.
-
-**This is not legal or customs advice.** A CBP ruling is binding only for the requestor and the merchandise
-described in that letter. Always confirm the current HTS and any extra duties with a licensed broker or CBP.
-"""
-    )
+    st.markdown(theme.about_html(
+            schedule.release_title,
+            pretty_date(schedule.effective_date),
+            index["n"],
+            index["first"],
+            index["last"],
+        ), unsafe_allow_html=True)

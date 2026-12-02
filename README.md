@@ -2,7 +2,7 @@
 
 A free, no-API-key app for a US buyer who needs a first look at **how a part might be classified** and **what the official base duty would be** from China, Mexico or Canada.
 
-It is **decision support, not customs or legal advice**. Codes are suggestions, each with the past CBP rulings behind it. Every duty dollar is calculated in code from the official tariff schedule, not by an AI.
+It is **decision support, not customs or legal advice**. The navy banner at the top is an original SVG of a port and container ship, bundled in `assets/` and loaded locally; the app does not fetch images from the internet. Codes are suggestions, each with the past CBP rulings behind it. Every duty dollar is calculated in code from the official tariff schedule, not by an AI.
 
 ![Result screen](docs/screenshots/02-classify-result.png)
 

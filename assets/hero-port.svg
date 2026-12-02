@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07192F"/>
+      <stop offset="48%" stop-color="#0B2545"/>
+      <stop offset="100%" stop-color="#0A4552"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0E4F58" stop-opacity="0.0"/>
+      <stop offset="35%" stop-color="#0C5A62" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0A3A48" stop-opacity="0.85"/>
+    </linearGradient>
+    <pattern id="corrugation" width="28" height="16" patternUnits="userSpaceOnUse">
+      <rect width="28" height="16" fill="none"/>
+      <path d="M0 16 L7 4 L14 16 L21 4 L28 16" fill="none" stroke="#14B8A6" stroke-width="0.7" opacity="0.28"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="420" fill="url(#sky)"/>
+  <!-- faint meridians / trade-lane arcs -->
+  <g fill="none" stroke="#7FC4BB" stroke-width="1.2" opacity="0.18">
+    <ellipse cx="800" cy="200" rx="620" ry="240"/>
+    <ellipse cx="800" cy="200" rx="420" ry="180"/>
+    <ellipse cx="800" cy="200" rx="240" ry="120"/>
+    <path d="M80 250 C 400 80, 1200 80, 1520 250"/>
+    <path d="M40 300 C 500 140, 1100 160, 1560 280"/>
+  </g>
+  <!-- stacked containers, mid-left, low contrast -->
+  <g opacity="0.28">
+    <g transform="translate(70,210)">
+      <rect width="86" height="36" rx="2" fill="#0E6B62" stroke="#14B8A6" stroke-width="1"/>
+      <rect width="86" height="36" fill="url(#corrugation)"/>
+      <rect x="90" width="86" height="36" rx="2" fill="#125E72" stroke="#14B8A6" stroke-width="1"/>
+      <rect x="90" width="86" height="36" fill="url(#corrugation)"/>
+      <rect x="20" y="-40" width="86" height="36" rx="2" fill="#14736A" stroke="#14B8A6" stroke-width="1"/>
+      <rect x="20" y="-40" width="86" height="36" fill="url(#corrugation)"/>
+      <rect x="110" y="-40" width="86" height="36" rx="2" fill="#0E5A68" stroke="#14B8A6" stroke-width="1"/>
+      <rect x="110" y="-40" width="86" height="36" fill="url(#corrugation)"/>
+      <rect x="66" y="-80" width="86" height="36" rx="2" fill="#1A8A7C" stroke="#14B8A6" stroke-width="1"/>
+      <rect x="66" y="-80" width="86" height="36" fill="url(#corrugation)"/>
+    </g>
+  </g>
+  <!-- container ship silhouette, right -->
+  <g transform="translate(980,175)" opacity="0.38" fill="#9FE1D8">
+    <!-- stacked boxes on deck -->
+    <rect x="70" y="46" width="42" height="22" rx="1"/>
+    <rect x="116" y="46" width="42" height="22" rx="1"/>
+    <rect x="162" y="46" width="42" height="22" rx="1"/>
+    <rect x="208" y="46" width="42" height="22" rx="1"/>
+    <rect x="254" y="46" width="42" height="22" rx="1"/>
+    <rect x="93" y="22" width="42" height="22" rx="1"/>
+    <rect x="139" y="22" width="42" height="22" rx="1"/>
+    <rect x="185" y="22" width="42" height="22" rx="1"/>
+    <rect x="231" y="22" width="42" height="22" rx="1"/>
+    <rect x="162" y="-2" width="42" height="22" rx="1"/>
+    <rect x="208" y="-2" width="42" height="22" rx="1"/>
+    <!-- superstructure -->
+    <rect x="310" y="10" width="58" height="58" rx="2"/>
+    <rect x="322" y="-18" width="22" height="28" rx="1"/>
+    <rect x="348" y="-6" width="10" height="16" rx="1"/>
+    <!-- hull -->
+    <path d="M20 70 L430 70 L400 108 L70 108 L40 92 Z"/>
+    <!-- waterline accent -->
+    <path d="M48 92 L400 92" stroke="#0B2545" stroke-width="3" fill="none" opacity="0.5"/>
+  </g>
+  <!-- sea -->
+  <path d="M0 310 C 220 280, 480 330, 800 300 C 1120 270, 1360 330, 1600 300 L1600 420 L0 420 Z" fill="url(#sea)"/>
+  <path d="M0 328 C 260 300, 520 350, 840 318 C 1160 286, 1380 348, 1600 320" fill="none" stroke="#14B8A6" stroke-width="2" opacity="0.35"/>
+</svg>
