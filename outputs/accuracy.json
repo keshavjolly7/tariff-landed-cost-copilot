@@ -1,0 +1,60 @@
+{
+  "cutoff": "2026-07-01",
+  "n_train": 801,
+  "n_test": 494,
+  "k_neighbors": 15,
+  "metrics": {
+    "retriever_10": {
+      "n": 494,
+      "top1_correct": 93,
+      "top3_correct": 146,
+      "top1": 0.1883,
+      "top3": 0.2955
+    },
+    "retriever_8": {
+      "n": 494,
+      "top1_correct": 127,
+      "top3_correct": 181,
+      "top1": 0.2571,
+      "top3": 0.3664
+    },
+    "book_10": {
+      "n": 494,
+      "top1_correct": 1,
+      "top3_correct": 1,
+      "top1": 0.002,
+      "top3": 0.002
+    },
+    "book_8": {
+      "n": 494,
+      "top1_correct": 55,
+      "top3_correct": 86,
+      "top1": 0.1113,
+      "top3": 0.1741
+    },
+    "majority_10": {
+      "n": 494,
+      "top1_correct": 13,
+      "top3_correct": 30,
+      "top1": 0.0263,
+      "top3": 0.0607
+    },
+    "majority_8": {
+      "n": 494,
+      "top1_correct": 13,
+      "top3_correct": 32,
+      "top1": 0.0263,
+      "top3": 0.0648
+    }
+  },
+  "majority_codes": [
+    "9505.90.6000",
+    "3926.90.9989",
+    "7326.90.8688"
+  ],
+  "n_clean": 1295,
+  "train_date_min": "2026-01-05",
+  "train_date_max": "2026-06-30",
+  "test_date_min": "2026-07-01",
+  "test_date_max": "2026-10-09"
+}

@@ -1,0 +1,10 @@
+{
+  "source": "USITC HTS REST export",
+  "url": "https://hts.usitc.gov/reststop/exportList?from=0100&to=9999&format=CSV&styles=false",
+  "release_id": "2026HTSRev23",
+  "release_title": "2026 HTS Revision 23",
+  "effective_date": "2026-11-10",
+  "publication_date": "2026-11-09",
+  "source_checked_at": "2026-12-02T01:43:39-06:00",
+  "rows": 35805
+}

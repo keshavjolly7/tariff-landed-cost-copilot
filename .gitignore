@@ -1,0 +1,23 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Secrets: NEVER commit API keys
+.env
+.env.*
+!.env.example
+*.key
+
+# Full ruling letter texts (re-download with scripts/download_rulings.py)
+data/raw/rulings/texts/
+data/raw/rulings/*.zip
+/tmp/
+
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tmp
