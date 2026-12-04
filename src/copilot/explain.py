@@ -30,16 +30,23 @@ def template_explain(classify_result: dict, cost_result: dict | None) -> str:
         cites = ", ".join(r["ruling_number"] for r in top.get("rulings", [])[:3]) or "none"
         out.append(f"**Suggested code (10-digit):** {top['hts']}")
         out.append(
-            f"- 10-digit confidence {_pct(top['score'])}, backed by {top.get('support', 0)} similar CBP ruling(s). "
+            f"- Share of the similar-ruling vote for this 10-digit code: {_pct(top['score'])}, backed by {top.get('support', 0)} similar CBP ruling(s). "
             f"Closest cited rulings: {cites}."
         )
         if sugg8:
-            out.append(f"- Duty line (8-digit): {sugg8[0]['hts']}, confidence {_pct(sugg8[0]['confidence'])}.")
+            out.append(
+                f"- Duty-line score (8-digit {sugg8[0]['hts']}): {_pct(sugg8[0]['confidence'])}. This is the score behind the review flag and the Accuracy tab. "
+                "It also mixes in a match to the official HTS wording and is then rescaled, so it can be lower than the similar-ruling share."
+            )
         if len(sugg) > 1:
-            out.append("- Other candidates: " + ", ".join(f"{s['hts']} ({_pct(s['score'])})" for s in sugg[1:3]) + ".")
+            out.append("- Other candidates (share of the similar-ruling vote): " + ", ".join(f"{s['hts']} ({_pct(s['score'])})" for s in sugg[1:3]) + ".")
         conf8 = sugg8[0]["confidence"] if sugg8 else top["score"]
         if conf8 < LOW_CONFIDENCE:
-            out.append("- **Needs human review:** the closest rulings disagree, so treat this as a shortlist only.")
+            code8 = sugg8[0]["hts"] if sugg8 else top["hts"]
+            out.append(
+                f"- **Needs human review:** the duty-line score for {code8} is {_pct(conf8)}, under the {LOW_CONFIDENCE:.0%} line on the Accuracy tab. "
+                "Treat this as a shortlist only."
+            )
         out.append("- This is a suggestion, not a binding classification.")
     if cost_result and cost_result.get("found"):
         sch = cost_result["schedule"]
@@ -124,7 +131,7 @@ def arithmetic_ok(cost_result: dict | None) -> bool:
 
 
 def explain(classify_result: dict, cost_result: dict | None) -> dict:
-    tool = {"classify": classify_result, "landed_cost": cost_result}
+    tool = {"classify": classify_result, "landed_cost": cost_result, "review_threshold": LOW_CONFIDENCE}
     text = template_explain(classify_result, cost_result)
     source = "template"
     guard = check(text, tool)

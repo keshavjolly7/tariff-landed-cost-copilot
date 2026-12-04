@@ -9,7 +9,7 @@ It is **decision support, not customs or legal advice**. The banner is a real ph
 ## What it does
 
 1. You type a part description (and, if you want, the entered value, freight, insurance and other fees).
-2. The app finds similar past **CBP CROSS** New York classification rulings and suggests the **top 3 HTS codes**, with a confidence percentage and cited ruling numbers (each links to CBP).
+2. The app finds similar past **CBP CROSS** New York classification rulings and suggests the **top 3 HTS codes**, with each code's share of the similar-ruling vote and cited ruling numbers (each links to CBP).
 3. For the top suggestion, **code** looks up the official **USITC** rate and estimates landed cost for China, India and Vietnam (general rate), Mexico and Canada (USMCA special rate when the schedule shows symbol S).
 4. **Code** then adds the extra duties from a dated, sourced table (`data/extra_duties/`): each one appears as a separate line under the base duty, with its Chapter 99 heading, rate and a link to the official source. Anything the app cannot decide from the code alone is marked **needs review** and is not added to the total.
 5. Freight, insurance and fees are **your inputs**. The app never invents them.
@@ -72,7 +72,7 @@ Rates and scope come only from the USITC HTS Chapter 99 U.S. notes (2026 Revisio
 | India | $165 (16.5%) | forced labor 10% $100 | $265 | $1,265 |
 | Vietnam | $165 (16.5%) | forced labor 12.5% $125 | $290 | $1,290 |
 
-The app's own top suggestion for the built-in hoodie example is 6110.30.3059 (man-made fibre, base 32%) at 28.6% confidence, so it is flagged for human review; on that line China comes to $1,520, Mexico $1,000, Canada $1,500, India $1,420 and Vietnam $1,445 (screenshot above). The table uses the correct cotton line to show the stacking.
+The app's own top suggestion for the original hoodie description (men's knitted 100% cotton fleece hoodie) was 6110.30.3059 (man-made fibre, women's or girls', base 32%) at a 28.6% share of the similar-ruling vote, so it was flagged for human review. That is a real miss, and the built-in button is now a cotton sweater description the model does classify to a cotton line (6110.20.2069), also flagged for review at a low score. The table above uses the correct cotton line to show the stacking; the screenshot shows the earlier hoodie run: China $1,520, Mexico $1,000, Canada $1,500, India $1,420 and Vietnam $1,445.
 
 ![Steel fasteners example](docs/screenshots/05-steel-fasteners.png)
 

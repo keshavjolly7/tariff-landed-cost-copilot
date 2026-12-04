@@ -48,7 +48,7 @@ def hero_html() -> str:
 <div class="hero">
   <div class="hero-row">
     <h1>Tariff &amp; Landed-Cost Copilot</h1>
-    <p class="sub">Find the tariff code. Compare the true cost by country.</p>
+    <p class="sub">Find the tariff code. Compare the landed cost by country.</p>
     <p class="fine">Official USITC rates and real CBP CROSS rulings. Decision support, not customs or legal advice.</p>
     <p class="fine">Unofficial tool, styled like a customs entry summary. Not a CBP or U.S. government product.</p>
   </div>
@@ -137,6 +137,9 @@ def code_cards_html(suggestions: list[dict], pct) -> str:
         featured = " featured" if i == 1 else ""
         rank = "Top suggestion" if i == 1 else f"Alternative {i}"
         conf = float(s.get("score") or 0)
+        share = s.get("ruling_share")
+        same_scale = share is not None and abs(float(share) - conf) < 0.00051
+        meter_lab = "share of similar rulings" if same_scale else "score"
         width = max(0, min(100, conf * 100))
         cites = ", ".join(html.escape(r["ruling_number"]) for r in (s.get("rulings") or [])[:3]) or "—"
         cards.append(
@@ -146,7 +149,7 @@ def code_cards_html(suggestions: list[dict], pct) -> str:
   <div class="hts">{html.escape(s.get("hts") or "")}</div>
   <div class="duty-line">Duty line (8-digit): {html.escape(s.get("hts8") or "")}</div>
   <div class="meter" aria-hidden="true"><span style="width:{width:.1f}%"></span></div>
-  <div class="meter-lab">{html.escape(pct(conf))} confidence</div>
+  <div class="meter-lab">{html.escape(pct(conf))} {meter_lab}</div>
   <div class="support">{int(s.get("support") or 0)} supporting ruling(s). {cites}</div>
 </div>"""
         )
@@ -158,6 +161,19 @@ def _rate_label(country: dict) -> str:
     if len(rate) > 28 and rate.lower().startswith("free"):
         return "Free"
     return rate
+
+
+def has_pending_extra(countries: list[dict]) -> bool:
+    """True if any country has an extra-duty line marked needs_review that is not in its total."""
+    for c in countries or []:
+        for ln in c.get("extra_lines") or []:
+            if ln.get("status") == "needs_review":
+                return True
+    return False
+
+
+def lowest_label(countries: list[dict]) -> str:
+    return "Lowest of the duties added" if has_pending_extra(countries) else "Lowest landed cost"
 
 
 def duty_sheet_html(costs: dict, money, description: str = "") -> str:
@@ -179,7 +195,7 @@ def duty_sheet_html(costs: dict, money, description: str = "") -> str:
         flag = FLAGS.get(c.get("origin") or "", "")
         name = html.escape(c.get("origin_name") or c.get("origin") or "")
         cls = "best" if is_best else ""
-        ribbon = ' <span class="ribbon">Lowest landed cost</span>' if is_best else ""
+        ribbon = f' <span class="ribbon">{lowest_label(countries)}</span>' if is_best else ""
         heads.append(
             f'<th class="{cls}"><span class="flag">{flag}</span>{name}{ribbon}</th>'
         )
@@ -232,7 +248,7 @@ def duty_sheet_html(costs: dict, money, description: str = "") -> str:
             note_bits.append(f"{name}: {c.get('reason')}")
         elif c.get("treatment_note"):
             note_bits.append(f"{name}: {c.get('treatment_note')}")
-    note = f'<div class="sheet-note">{" ".join(html.escape(b) for b in note_bits)}</div>' if note_bits else ""
+    note = f'<div class="sheet-note">{"<br>".join(html.escape(b) for b in note_bits)}</div>' if note_bits else ""
 
     hts = html.escape(costs.get("hts") or "")
     desc = html.escape(description or "")
@@ -243,7 +259,7 @@ def duty_sheet_html(costs: dict, money, description: str = "") -> str:
                 if review else ' <span class="asof-ok">Every extra-duty rule in the table was checked for this code.</span>')
         asof = (f'<div class="sheet-asof"><b>Rates as of {html.escape(_pretty(costs["rates_as_of"]))}.</b> '
                 f'Base rates: {html.escape(costs["schedule"].get("release_title", ""))}. '
-                f'Extra duties: table {html.escape(costs["extra_duties"].get("file", ""))}.{flag}</div>')
+                f'Extra duties: included from the extra-duties table.{flag}</div>')
     return f"""
 <div class="sheet-wrap">
   <div class="sheet-head">
@@ -349,7 +365,7 @@ def cost_cards_html(countries: list[dict], money) -> str:
         flag = FLAGS.get(origin, "")
         is_best = cheapest is not None and c.get("computable") and c.get("landed_cost") == cheapest
         cls = " cheapest" if is_best else ""
-        ribbon = '<span class="ribbon">Lowest landed cost</span>' if is_best else ""
+        ribbon = f'<span class="ribbon">{lowest_label(countries)}</span>' if is_best else ""
         landed = money(c.get("landed_cost")) or "—"
         duty = money(c.get("duty")) or "—"
         note = c.get("treatment_note") or c.get("reason") or ""

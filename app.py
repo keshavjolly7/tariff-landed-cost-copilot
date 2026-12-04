@@ -24,7 +24,7 @@ ACCURACY = ROOT / "outputs" / "accuracy.json"
 EXAMPLES = {
     "(type your own)": "",
     "Valve part": "Iron valve stem used as a manual actuator in a natural gas bypass valve, imported unassembled.",
-    "Cotton clothing": "Men's knitted pullover hoodie, 100 percent cotton fleece, with a kangaroo pocket and drawstring hood.",
+    "Cotton sweater": "Men's knit pullover of 100% cotton, with ribbed collar, cuffs and hem.",
     "Plastic item": "Plastic storage bin with a hinged lid, injection molded polypropylene, for household use.",
     "Electronics": "Lithium-ion battery pack, 12 volt, rechargeable, for a cordless power tool.",
     "Steel fasteners": "Hex head bolts of carbon steel, threaded, imported with their nuts, zinc plated, for structural construction.",
@@ -110,12 +110,13 @@ def landed_chart(countries: list[dict]):
     rows = []
     computable = [c for c in countries if c.get("computable") and c.get("landed_cost") is not None]
     cheapest = min((c["landed_cost"] for c in computable), default=None)
+    best_label = theme.lowest_label(countries)
     for c in computable:
         rows.append(
             {
                 "Country": c["origin_name"],
                 "Landed cost": c["landed_cost"],
-                "Highlight": "Lowest" if c["landed_cost"] == cheapest else "Other",
+                "Highlight": best_label if c["landed_cost"] == cheapest else "Other countries",
             }
         )
     if not rows:
@@ -128,8 +129,17 @@ def landed_chart(countries: list[dict]):
             y=alt.Y("Country:N", sort="-x", title=None),
             color=alt.Color(
                 "Highlight:N",
-                scale=alt.Scale(domain=["Lowest", "Other"], range=["#E24A0F", "#2F5F7A"]),
-                legend=None,
+                scale=alt.Scale(
+                    domain=[best_label, "Other countries"],
+                    range=["#E24A0F", "#2F5F7A"],
+                ),
+                legend=alt.Legend(
+                    title=None,
+                    orient="bottom",
+                    direction="horizontal",
+                    labelFontSize=13,
+                    symbolSize=160,
+                ),
             ),
             tooltip=["Country", alt.Tooltip("Landed cost:Q", format="$,.2f")],
         )
@@ -246,10 +256,12 @@ with tab_class:
         conf8 = pred["suggestions_8digit"][0]["confidence"] if pred.get("suggestions_8digit") else top["score"]
 
         if conf8 < LOW_CONFIDENCE:
+            code8 = pred["suggestions_8digit"][0]["hts"] if pred.get("suggestions_8digit") else top["hts8"]
             st.markdown(theme.badge(
                     "review",
                     "Needs human review.",
-                    "The closest rulings disagree. Treat these codes as a shortlist and have a broker confirm.",
+                    f"The duty-line score for {code8} is {pct(conf8)}, under the {LOW_CONFIDENCE:.0%} line on the Accuracy tab. "
+                    "Treat these codes as a shortlist and have a broker confirm.",
                 ), unsafe_allow_html=True)
         checks_ok = ex["guard"]["ok"] and ex.get("sheet_guard", {"ok": True})["ok"] and ex.get("arithmetic_ok", True)
         if checks_ok:
@@ -266,7 +278,7 @@ with tab_class:
                     "The generated wording was blocked. Tool results are shown below.",
                 ), unsafe_allow_html=True)
 
-        st.markdown(theme.section_label("Suggested tariff codes", "Top 3 from similar CBP CROSS rulings, with confidence."), unsafe_allow_html=True)
+        st.markdown(theme.section_label("Suggested tariff codes", "Top 3 from similar CBP CROSS rulings, with each code's share of the similar-ruling vote."), unsafe_allow_html=True)
         st.markdown(theme.code_cards_html(pred["suggestions"], pct), unsafe_allow_html=True)
 
         st.markdown(theme.duty_sheet_html(costs, money, short_desc(costs.get("description") or "", 220)), unsafe_allow_html=True)
@@ -280,15 +292,20 @@ with tab_class:
         chart = landed_chart(costs["countries"])
         if chart is not None:
             st.altair_chart(chart, width="stretch", theme=None)
+            st.caption("Ordered from the highest landed cost at the top to the lowest at the bottom.")
         st.markdown(theme.lane_map_html(), unsafe_allow_html=True)
         st.caption(
-            f"Source: {costs['schedule']['source']}, {costs['schedule']['release_title']}, "
+            f"Tariff rates on the duty sheet: {costs['schedule']['source']}, {costs['schedule']['release_title']}, "
             f"effective {costs['schedule']['effective_date']}."
         )
 
         cited = {r["ruling_number"]: r for s in pred["suggestions"] for r in s.get("rulings", [])}
         if cited:
-            st.markdown(theme.section_label("Cited rulings (CBP CROSS)"), unsafe_allow_html=True)
+            st.markdown(theme.section_label(
+                "Cited rulings (CBP CROSS)",
+                "These are past CBP rulings on similar products, used only to suggest the tariff code. "
+                "A country in a ruling title is the country in that ruling, not an extra origin in the landed-cost comparison.",
+            ), unsafe_allow_html=True)
             st.markdown(theme.rulings_html(list(cited.values())[:8]), unsafe_allow_html=True)
 
         with st.expander("Plain-language summary"):
@@ -300,7 +317,9 @@ with tab_class:
                     seen_info.setdefault(item.get("label"), (item, []))[1].append(c["origin_name"])
             for label, (item, who) in seen_info.items():
                 src = f" [{item['source_name']}]({item['source_url']})" if item.get("source_url") else ""
-                st.markdown(f"- **{label}** ({', '.join(who)}): {item.get('reason', '')}{src}")
+                already_named = all(name and name in (label or "") for name in who)
+                who_bit = "" if already_named else f" ({', '.join(who)})"
+                st.markdown(f"- **{label}**{who_bit}: {item.get('reason', '')}{src}")
         with st.expander("What is not included"):
             for line in costs["exclusions"]:
                 st.write(f"- {line}")
