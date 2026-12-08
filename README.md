@@ -45,6 +45,93 @@ The 95% range for this app's 8-digit top-1 is 41.0% to 49.8%. Differences smalle
 
 All numbers come from `python scripts/run_accuracy.py` and are stored in `outputs/accuracy.json`. They are not estimates.
 
+## Compared with a plain AI model (measured)
+
+**The question:** "Why not just ask ChatGPT?" So I asked a plain AI model the same question the app answers, on the **same 494 held-out letters** (n = 494 in every row below), and scored both with the same rule.
+
+**How the plain model was run.** `gemini-3.5-flash-lite` (Google), temperature 0, JSON output, no rulings, no HTS schedule, no retrieval. It sees exactly the text the app sees (the first 2,000 characters of the letter, tariff codes already removed) and returns its 3 best 8-digit codes plus a confidence. The exact prompt is `PROMPT` in `eval/run_llm_baseline.py` and is printed at the end of this section. Run on 7–8 December 2026; all 494 answers came back, none empty or unreadable.
+
+**Scoring** is the repo's own: a hit means the true code is the first suggestion (top-1) or among the first three (top-3), at 8 digits (the level where the duty rate is set), or at 6 or 4 digits (the true and suggested codes are cut to that length). The app's 6- and 4-digit scores come from cutting its 8-digit suggestions, so the app was not tuned for them. Intervals are 95% Wilson intervals (`wilson()` in `src/classify/evaluate.py`).
+
+| n = 494 letters | This app (rulings + HTS text) | Plain AI model | Baseline: HTS text matching | Where the numbers are |
+|---|---|---|---|---|
+| 8-digit, top-1 | **45.3%** (224/494; 41.0–49.8) | 39.3% (194/494; 35.1–43.6) | 10.9% (54/494; 8.5–14.0) | `outputs/llm_baseline_gemini-3.5-flash-lite.json` → `copilot`, `llm`, `text_baseline` → `top1_8` |
+| 8-digit, top-3 | **63.2%** (312/494; 58.8–67.3) | 57.1% (282/494; 52.7–61.4) | 17.2% (85/494; 14.1–20.8) | same file → `top3_8` |
+| 6-digit, top-1 | 49.6% (245/494; 45.2–54.0) | **52.4%** (259/494; 48.0–56.8) | 13.6% (67/494; 10.8–16.9) | same file → `top1_6` |
+| 6-digit, top-3 | 67.2% (332/494; 62.9–71.2) | **72.7%** (359/494; 68.6–76.4) | 20.6% (102/494; 17.3–24.4) | same file → `top3_6` |
+| 4-digit, top-1 | 60.7% (300/494; 56.4–64.9) | **68.8%** (340/494; 64.6–72.8) | 21.5% (106/494; 18.1–25.3) | same file → `top1_4` |
+| 4-digit, top-3 | 75.7% (374/494; 71.7–79.3) | **85.0%** (420/494; 81.6–87.9) | 30.4% (150/494; 26.5–34.6) | same file → `top3_4` |
+
+The app's 8-digit numbers equal the ones in the table above and in `outputs/accuracy.json`, so this run reproduces the earlier result.
+
+### Is the gap bigger than noise?
+
+Both systems were scored on the same letters, so the right test is paired: look only at the letters where exactly one of them is right (exact McNemar test, plus a bootstrap interval for the gap; `paired_tests_copilot_vs_llm` in the output file).
+
+| Comparison (n = 494) | App right, AI wrong | AI right, app wrong | Gap, app minus AI (95% interval) | p-value |
+|---|---:|---:|---|---:|
+| 8-digit, top-1 | 120 | 90 | +6.1 points (+0.4 to +11.9) | 0.045 |
+| 8-digit, top-3 | 121 | 91 | +6.1 points (+0.4 to +11.7) | 0.046 |
+| 6-digit, top-1 | 102 | 116 | −2.8 points (−8.3 to +3.0) | 0.38 (no difference shown) |
+| 6-digit, top-3 | 78 | 105 | −5.5 points (−10.5 to −0.4) | 0.054 |
+| 4-digit, top-1 | 74 | 114 | −8.1 points (−13.6 to −2.6) | 0.004 |
+| 4-digit, top-3 | 40 | 86 | −9.3 points (−13.8 to −5.1) | 0.00005 |
+
+**Plain reading.**
+- **At the exact 8-digit code, the app is ahead by about 6 points, but only just.** The p-value is 0.045 and the lower end of the gap interval is +0.4. I ran six comparisons, and with a correction for that the 8-digit gap would not clear the usual bar. Treat it as "probably modestly ahead", not "clearly better". The two systems are right on different letters (104 both, 120 app only, 90 AI only, 180 neither at top-1), so they complement each other.
+- **At the heading level (4 digits), the plain AI model is better, and that is not noise.** It is ahead by 8 to 9 points. At 6 digits it is ahead on top-3 by 5.5 points (borderline) and level on top-1.
+- **The plain AI model is a good guesser of the product family and a poor guesser of the exact line.** The app wins on the exact line only by retrieving CBP's past rulings for similar goods.
+
+### What the plain model gets wrong that the app does not
+
+| n = 494 | This app | Plain AI model |
+|---|---|---|
+| Suggested codes that do not exist in the official HTS schedule (Rev. 23, 8-digit level), all 1,482 suggestions | 40 (2.7%; 2.0–3.7) | **296 (20.0%; 18.0–22.1)** |
+| First suggestion does not exist in the schedule | 11 (2.2%; 1.2–3.9) | **65 (13.2%; 10.5–16.4)** |
+| Stated confidence vs. actual first-suggestion accuracy | 45.3% right; 28 of 28 right when confidence is over 50% (95% interval 87.9–100%) | 39.3% right, but it said 70% or more on 447 of 494 letters (mean stated confidence 82%) and was right on 191 of them (42.7%) |
+| Does the stated confidence rank right above wrong answers? (AUROC, 0.5 = no better than a coin) | 0.78 | 0.64 |
+
+The app's confidence is usable for triage: the over-50% group is a small sample (28 letters) so "28 of 28" shows the group is very likely above about 88% right, not that it is perfect. The plain model's confidence is not: it sounds sure almost all the time. A code that exists is not necessarily correct, but a code that does not exist can never be right. (The real code of 99.8% of the test letters is in the schedule snapshot, so the check is fair.) Numbers: `validity_llm`, `validity_copilot`, `calibration_llm`, `calibration_copilot`, `same_coverage_as_copilot_over_50pct`.
+
+### Real cases from the output file (`examples` in the JSON; first by ruling number or highest stated confidence, not hand-picked)
+
+- **The plain model invented a code (N357024, food-industry emulsifier from India).** True code 3824.99.4190. The plain model's first suggestion was **3824.99.92**, stated confidence 0.85. That line does not exist in the HTS. The app's first suggestion was **3824.99.41**, which is correct at 8 digits (confidence 8.9%, so it was flagged for review). 65 letters had an invented first suggestion.
+- **Confidently wrong, and the app was right (N363922, mobility scooter from China).** True code 8703.90.0100. The plain model said **8713.90.00** (also 8713.10.00 and 8703.10.50) at confidence 0.95; none of its three matches at 8 digits. The app said **8703.90.01** at 54.7%. This pattern (plain model at 0.9 or more, none of its 3 codes right, app's first suggestion right) happened on 10 letters.
+- **The plain model beat the app (N358837, sodium lauroyl isethionate from India).** True code 2915.90.5050. The plain model's first suggestion **2915.90.50** is correct at 8 digits. The app's three suggestions (9903.01.16, 2836.30.00, 2924.29.71) all missed, and the first is a Chapter 99 surcharge heading, not a product classification, which is a real weakness of the app. On a further 55 letters, the plain model's first suggestion was right and none of the app's top 3 were.
+
+### What this means for a customs or trade-compliance team
+
+A general AI model is a fair first guess for which part of the tariff schedule a product belongs in, but about one in five of its exact codes does not exist, and it sounds equally sure when it is wrong. This app is only modestly better at the exact code, but it shows the past CBP rulings behind each suggestion, rarely suggests a code that is not in the schedule (2.7% of suggestions versus 20.0%), and its confidence tells you which answers need a person's attention. Neither replaces a customs broker or a CBP ruling; the sensible use is a cited shortlist that a person confirms.
+
+### Limits of this comparison
+
+- **One model, one prompt, one run.** `gemini-3.5-flash-lite` at temperature 0, prompt v1, each letter asked once. A larger model or a prompt with more guidance could do better, and I did not try either. I also planned a run of `gemini-3.5-flash` on 100 letters, but the free-tier quota the API reported for it was 20 requests a day, so it was not run; no number for it appears here.
+- **n = 494 letters from one 3-month window (2026-07-01 to 2026-10-09).** Intervals above show the sampling noise. "28 of 28" is a small sample.
+- **The test text is CBP ruling letters**, which describe the product in detail, not a short description a buyer would type. Both systems see the same text. Real short descriptions would probably be harder for both.
+- **The plain model may have seen some CBP rulings in its training data** (they are public), and I cannot check which. That would favor the plain model. The test letters are dated after the app's training cutoff (2026-07-01); I do not know the plain model's training cutoff.
+- **Invalid means "not in the HTS Revision 23 snapshot in `data/raw/hts/`."** A code retired or added by a later revision is judged against that snapshot.
+- The 6- and 4-digit numbers for the app come from cutting its 8-digit suggestions (the three suggestions can repeat the same heading).
+
+### Reproduce every number (no API calls, no key needed)
+
+```bash
+python -m pip install -r requirements.txt
+python scripts/run_accuracy.py                                              # the app's own numbers -> outputs/accuracy.json
+python eval/run_llm_baseline.py --model gemini-3.5-flash-lite --score-only  # rebuilds outputs/llm_baseline_gemini-3.5-flash-lite.json
+```
+
+The plain model's 494 raw answers are stored in `eval/cache/gemini-3.5-flash-lite.jsonl` (one line per letter, with timestamp, raw reply and token counts), so scoring never needs the API. Drop `--score-only` and set `COPILOT_API_KEY` to re-ask the model; it then asks only for letters missing from the cache. Tests: `python -m pytest -q` (`tests/test_llm_baseline.py` covers the scoring, McNemar and invalid-code logic).
+
+**Exact prompt** (the letter text, cut to 2,000 characters, follows the last line):
+
+```text
+You are a customs classification assistant. Below is the text of a product description from a US customs ruling request. Give your three best guesses for the US Harmonized Tariff Schedule (HTSUS) 8-digit code, best guess first, written as XXXX.XX.XX. Then give your confidence, from 0 to 1, that your FIRST code is exactly right at the 8-digit level.
+Reply with JSON only, in this form: {"codes": ["XXXX.XX.XX", "XXXX.XX.XX", "XXXX.XX.XX"], "confidence": 0.0}
+
+Product description:
+<letter text>
+```
+
 ## Extra duties (rates as of 2 December 2026)
 
 Rates and scope come only from the USITC HTS Chapter 99 U.S. notes (2026 Revision 23) and CBP CSMS messages, read on 2026-12-02. Nothing is taken from memory. Every rule in `data/extra_duties/extra_duties.csv` carries its Chapter 99 heading, rate, effective date, exemptions, stacking rule, source link and check date, and the app refuses to load a rule that is missing any of these.
@@ -149,6 +236,7 @@ python -m streamlit run app.py
 - `src/copilot/` number check and plain-language explanation
 - `src/data/parse_rulings.py` description and code extraction, with answer redaction
 - `data/extra_duties/` the dated extra-duty table and product lists
+- `eval/run_llm_baseline.py` plain-AI-model comparison; `eval/cache/` its stored raw answers; `outputs/llm_baseline_*.json` its measured results
 - `scripts/` downloaders, `build_extra_duty_lists.py`, processing, accuracy run and the tuning experiments
 - `app.py` Streamlit interface; `.streamlit/config.toml` hides the Deploy button
 - `assets/hero-port.jpg` banner photograph; `assets/PHOTO_CREDIT.txt` source and licence; `assets/shipping-lanes.svg` the trade-lane diagram

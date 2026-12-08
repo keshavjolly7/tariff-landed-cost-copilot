@@ -1,0 +1,593 @@
+{
+  "label": "all 494",
+  "model": "gemini-3.5-flash-lite",
+  "n_cases": 494,
+  "llm_unparseable_or_empty": 0,
+  "llm_missing_confidence": 0,
+  "llm": {
+    "n": 494,
+    "top1_8": 0.3927,
+    "top1_8_correct": 194,
+    "top1_8_ci95": [
+      0.3506,
+      0.4364
+    ],
+    "top3_8": 0.5709,
+    "top3_8_correct": 282,
+    "top3_8_ci95": [
+      0.5268,
+      0.6138
+    ],
+    "top1_6": 0.5243,
+    "top1_6_correct": 259,
+    "top1_6_ci95": [
+      0.4802,
+      0.568
+    ],
+    "top3_6": 0.7267,
+    "top3_6_correct": 359,
+    "top3_6_ci95": [
+      0.6858,
+      0.7642
+    ],
+    "top1_4": 0.6883,
+    "top1_4_correct": 340,
+    "top1_4_ci95": [
+      0.6461,
+      0.7275
+    ],
+    "top3_4": 0.8502,
+    "top3_4_correct": 420,
+    "top3_4_ci95": [
+      0.816,
+      0.879
+    ]
+  },
+  "copilot": {
+    "n": 494,
+    "top1_8": 0.4534,
+    "top1_8_correct": 224,
+    "top1_8_ci95": [
+      0.4101,
+      0.4975
+    ],
+    "top3_8": 0.6316,
+    "top3_8_correct": 312,
+    "top3_8_ci95": [
+      0.5882,
+      0.6729
+    ],
+    "top1_6": 0.496,
+    "top1_6_correct": 245,
+    "top1_6_ci95": [
+      0.4521,
+      0.5399
+    ],
+    "top3_6": 0.6721,
+    "top3_6_correct": 332,
+    "top3_6_ci95": [
+      0.6295,
+      0.712
+    ],
+    "top1_4": 0.6073,
+    "top1_4_correct": 300,
+    "top1_4_ci95": [
+      0.5636,
+      0.6494
+    ],
+    "top3_4": 0.7571,
+    "top3_4_correct": 374,
+    "top3_4_ci95": [
+      0.7174,
+      0.7928
+    ]
+  },
+  "text_baseline": {
+    "n": 494,
+    "top1_8": 0.1093,
+    "top1_8_correct": 54,
+    "top1_8_ci95": [
+      0.0848,
+      0.1399
+    ],
+    "top3_8": 0.1721,
+    "top3_8_correct": 85,
+    "top3_8_ci95": [
+      0.1413,
+      0.2078
+    ],
+    "top1_6": 0.1356,
+    "top1_6_correct": 67,
+    "top1_6_ci95": [
+      0.1082,
+      0.1686
+    ],
+    "top3_6": 0.2065,
+    "top3_6_correct": 102,
+    "top3_6_ci95": [
+      0.1731,
+      0.2444
+    ],
+    "top1_4": 0.2146,
+    "top1_4_correct": 106,
+    "top1_4_ci95": [
+      0.1806,
+      0.2529
+    ],
+    "top3_4": 0.3036,
+    "top3_4_correct": 150,
+    "top3_4_ci95": [
+      0.2647,
+      0.3456
+    ]
+  },
+  "validity_llm": {
+    "codes_returned": 1482,
+    "invalid_8digit": 296,
+    "invalid_8digit_rate": 0.1997,
+    "invalid_6digit_prefix": 42,
+    "invalid_4digit_prefix": 3,
+    "not_8_digits_long": 1,
+    "top1_codes": 494,
+    "top1_invalid_8digit": 65,
+    "top1_invalid_8digit_rate": 0.1316
+  },
+  "validity_copilot": {
+    "codes_returned": 1482,
+    "invalid_8digit": 40,
+    "invalid_8digit_rate": 0.027,
+    "invalid_6digit_prefix": 13,
+    "invalid_4digit_prefix": 0,
+    "not_8_digits_long": 0,
+    "top1_codes": 494,
+    "top1_invalid_8digit": 11,
+    "top1_invalid_8digit_rate": 0.0223
+  },
+  "calibration_llm": {
+    "bands": [
+      {
+        "confidence_range": "0% to 30%",
+        "n": 5,
+        "correct": 0,
+        "accuracy": 0.0,
+        "mean_confidence": 0.07
+      },
+      {
+        "confidence_range": "30% to 50%",
+        "n": 30,
+        "correct": 1,
+        "accuracy": 0.0333,
+        "mean_confidence": 0.4367
+      },
+      {
+        "confidence_range": "50% to 70%",
+        "n": 12,
+        "correct": 2,
+        "accuracy": 0.1667,
+        "mean_confidence": 0.5792
+      },
+      {
+        "confidence_range": "70% to 100%",
+        "n": 447,
+        "correct": 191,
+        "accuracy": 0.4273,
+        "mean_confidence": 0.8568
+      }
+    ],
+    "brier": 0.4018,
+    "auroc": 0.6402,
+    "ece_10bin": 0.4239,
+    "mean_confidence": 0.8166,
+    "top1_accuracy": 0.3927
+  },
+  "calibration_copilot": {
+    "bands": [
+      {
+        "confidence_range": "0% to 30%",
+        "n": 373,
+        "correct": 126,
+        "accuracy": 0.3378,
+        "mean_confidence": 0.1612
+      },
+      {
+        "confidence_range": "30% to 50%",
+        "n": 93,
+        "correct": 70,
+        "accuracy": 0.7527,
+        "mean_confidence": 0.3898
+      },
+      {
+        "confidence_range": "50% to 70%",
+        "n": 26,
+        "correct": 26,
+        "accuracy": 1.0,
+        "mean_confidence": 0.6012
+      },
+      {
+        "confidence_range": "70% to 100%",
+        "n": 2,
+        "correct": 2,
+        "accuracy": 1.0,
+        "mean_confidence": 0.7436
+      }
+    ],
+    "brier": 0.2501,
+    "auroc": 0.7788,
+    "ece_10bin": 0.2237,
+    "mean_confidence": 0.2297,
+    "top1_accuracy": 0.4534
+  },
+  "same_coverage_as_copilot_over_50pct": {
+    "k": 28,
+    "copilot_correct": 28,
+    "llm_most_confident_k_correct": 20,
+    "llm_n_over_50pct_confidence": 458,
+    "llm_over_50pct_correct": 193
+  },
+  "top3_8_overlap": {
+    "both": 191,
+    "copilot_only": 121,
+    "llm_only": 91,
+    "neither": 91
+  },
+  "top1_8_overlap": {
+    "both": 104,
+    "copilot_only": 120,
+    "llm_only": 90,
+    "neither": 180
+  },
+  "paired_tests_copilot_vs_llm": {
+    "top1_8": {
+      "n": 494,
+      "copilot_correct": 224,
+      "llm_correct": 194,
+      "copilot_only_correct": 120,
+      "llm_only_correct": 90,
+      "gap_copilot_minus_llm_points": 6.07,
+      "gap_bootstrap_95ci_points": [
+        0.4,
+        11.94
+      ],
+      "mcnemar_exact_p": 0.045114
+    },
+    "top3_8": {
+      "n": 494,
+      "copilot_correct": 312,
+      "llm_correct": 282,
+      "copilot_only_correct": 121,
+      "llm_only_correct": 91,
+      "gap_copilot_minus_llm_points": 6.07,
+      "gap_bootstrap_95ci_points": [
+        0.4,
+        11.74
+      ],
+      "mcnemar_exact_p": 0.046145
+    },
+    "top1_6": {
+      "n": 494,
+      "copilot_correct": 245,
+      "llm_correct": 259,
+      "copilot_only_correct": 102,
+      "llm_only_correct": 116,
+      "gap_copilot_minus_llm_points": -2.83,
+      "gap_bootstrap_95ci_points": [
+        -8.3,
+        3.04
+      ],
+      "mcnemar_exact_p": 0.378646
+    },
+    "top3_6": {
+      "n": 494,
+      "copilot_correct": 332,
+      "llm_correct": 359,
+      "copilot_only_correct": 78,
+      "llm_only_correct": 105,
+      "gap_copilot_minus_llm_points": -5.47,
+      "gap_bootstrap_95ci_points": [
+        -10.53,
+        -0.4
+      ],
+      "mcnemar_exact_p": 0.054311
+    },
+    "top1_4": {
+      "n": 494,
+      "copilot_correct": 300,
+      "llm_correct": 340,
+      "copilot_only_correct": 74,
+      "llm_only_correct": 114,
+      "gap_copilot_minus_llm_points": -8.1,
+      "gap_bootstrap_95ci_points": [
+        -13.56,
+        -2.63
+      ],
+      "mcnemar_exact_p": 0.004325
+    },
+    "top3_4": {
+      "n": 494,
+      "copilot_correct": 374,
+      "llm_correct": 420,
+      "copilot_only_correct": 40,
+      "llm_only_correct": 86,
+      "gap_copilot_minus_llm_points": -9.31,
+      "gap_bootstrap_95ci_points": [
+        -13.77,
+        -5.06
+      ],
+      "mcnemar_exact_p": 5.1e-05
+    }
+  },
+  "share_of_true_codes_in_current_schedule": 0.998,
+  "prompt_version": "v1",
+  "prompt": "You are a customs classification assistant. Below is the text of a product description from a US customs ruling request. Give your three best guesses for the US Harmonized Tariff Schedule (HTSUS) 8-digit code, best guess first, written as XXXX.XX.XX. Then give your confidence, from 0 to 1, that your FIRST code is exactly right at the 8-digit level.\nReply with JSON only, in this form: {\"codes\": [\"XXXX.XX.XX\", \"XXXX.XX.XX\", \"XXXX.XX.XX\"], \"confidence\": 0.0}\n\nProduct description:\n<first 2,000 characters of the letter text>",
+  "n_requested_target": 494,
+  "scored_on": "2026-12-08T09:05:07-06:00",
+  "examples": {
+    "llm_invented_top1_code": [
+      {
+        "ruling_number": "N357024",
+        "description_first_600_chars": "The tariff classification of a food industry emulsifier from India A sample was submitted and will be retained for reference purposes. The instant item is described as a food industry emulsifier with the product name of Finamul 6016. Your state Finamul 6016 would be used in conjunction with bakery, non-dairy creamer, and coffee creamer products. CBP Laboratory analysis found that it consisted of sodium stearate, sodium stearoyl mono-lactylate, and sodium stearoyl di-lactylate. You suggest classification in subheading [code], Harmonized Tariff Schedule of the United States (the tariff schedule)",
+        "true_code": "3824.99.4190",
+        "copilot": {
+          "codes": [
+            "3824.99.41",
+            "2918.11.51",
+            "2918.11.10"
+          ],
+          "confidence": 0.0887
+        },
+        "llm": {
+          "codes": [
+            "3824.99.92",
+            "3824.99.39",
+            "2918.11.51"
+          ],
+          "confidence": 0.85
+        }
+      },
+      {
+        "ruling_number": "N357263",
+        "description_first_600_chars": "The tariff classification of N-Phenyl-N-(trichloromethylsulfenyl)-benzenesulfonamide (CAS No. 2280-49-1) from China The instant merchandise is N-Phenyl-N-(trichloromethylsulfenyl)-benzenesulfonamide. It has the product name of \u201cSafic-Chem REC\u201d Safic-Chem REC is described as a medical intermediate and rubber vulcanizing agent. It will be imported in bulk as a dry powder in combination with calcium carbonate, and hydrotreated heavy paraffinic distillate (petroleum), which you describe as functioning, respectively, as a stabilizer, and dedusting agent. In your earlier submission, you suggest clas",
+        "true_code": "2935.90.7500",
+        "copilot": {
+          "codes": [
+            "3824.99.93",
+            "3824.99.39",
+            "3824.99.92"
+          ],
+          "confidence": 0.0699
+        },
+        "llm": {
+          "codes": [
+            "2930.90.90",
+            "3812.10.10",
+            "2930.90.29"
+          ],
+          "confidence": 0.85
+        }
+      },
+      {
+        "ruling_number": "N362298",
+        "description_first_600_chars": "The tariff classification of a cab skirt from Canada The article under consideration is a cab skirt, SKU: MD9428, which is used as a direct-fit motor vehicle body component. The product is made of stainless steel and includes integrated light emitting diodes (LED) lighting. The primary function of the article is as an aesthetic cab body part. You state that while this model includes lighting, comparable cab skirts are also produced and sold without lighting, demonstrating that the underlying article exists independently of the lighting feature. The integrated lighting draws power from the vehi",
+        "true_code": "8708.29.5190",
+        "copilot": {
+          "codes": [
+            "8512.20.40",
+            "8512.90.60",
+            "8512.20.20"
+          ],
+          "confidence": 0.1049
+        },
+        "llm": {
+          "codes": [
+            "8708.29.50",
+            "8512.20.20",
+            "8708.99.81"
+          ],
+          "confidence": 0.85
+        }
+      }
+    ],
+    "n_llm_invented_top1_code": 65,
+    "llm_confident_wrong_copilot_right": [
+      {
+        "ruling_number": "N355895",
+        "description_first_600_chars": "The tariff classification of White Delicatus stone from Brazil The merchandise under consideration is referred to as White Delicatus stone. A sample was submitted with your ruling request and was forwarded to the Customs and Border Protection Laboratory for analysis. This analysis has been completed. White Delicatus is a white, cream, and light gray stone with black streaks and dark reddish-brown flecks. From the information you provided, it will measure approximately 2 meters long by 3 meters high and either 2 or 3 centimeters in thickness. After importation, it will be cut to size and shape ",
+        "true_code": "6802.99.0090",
+        "copilot": {
+          "codes": [
+            "6802.99.00",
+            "6802.93.00",
+            "6810.99.00"
+          ],
+          "confidence": 0.417
+        },
+        "llm": {
+          "codes": [
+            "6802.93.00",
+            "6802.23.00",
+            "2516.12.00"
+          ],
+          "confidence": 0.95
+        }
+      },
+      {
+        "ruling_number": "N362938",
+        "description_first_600_chars": "The tariff classification of Progesterone Capsules in dosage form, from China Progesterone, imported in 100 mg and 200 mg capsules, is in a class of medications called progestins. It is indicated for use in the prevention of endometrial hyperplasia in nonhysterectomized postmenopausal women who are receiving conjugated estrogens tablets. It is also indicated for use in secondary amenorrhea. In your letter, you stated the country of origin is China and exported out of India.",
+        "true_code": "3004.39.0080",
+        "copilot": {
+          "codes": [
+            "3004.39.00",
+            "3004.90.92",
+            "9903.04.68"
+          ],
+          "confidence": 0.4287
+        },
+        "llm": {
+          "codes": [
+            "3004.99.90",
+            "3004.90.92",
+            "3004.90.91"
+          ],
+          "confidence": 0.95
+        }
+      },
+      {
+        "ruling_number": "N363922",
+        "description_first_600_chars": "The tariff classification of a mobility scooter from China The item under consideration has been identified as the MJMA02 Helix 2 Power Mobility Scooter that is intended for use by individuals with limited mobility to travel independently over flat indoor or outdoor surfaces for daily activities. The four-wheeled, battery-powered scooter features the following: Four-wheel steering system Removable footrest extension Anti-tip rear wheels 4-way adjustable tiller Adjustable padded backrest Fold-flat design for storage Li-Ion 24 Volt / 5.8 AH battery Head and Rear Lights Horn Megaphone You state t",
+        "true_code": "8703.90.0100",
+        "copilot": {
+          "codes": [
+            "8703.90.01",
+            "8708.94.10",
+            "8467.21.00"
+          ],
+          "confidence": 0.5473
+        },
+        "llm": {
+          "codes": [
+            "8713.90.00",
+            "8713.10.00",
+            "8703.10.50"
+          ],
+          "confidence": 0.95
+        }
+      }
+    ],
+    "n_llm_confident_wrong_copilot_right": 10,
+    "confident_wrong_definition": "LLM stated confidence >= 0.9, none of its 3 codes match at 8 digits, copilot top-1 right; 3 highest-confidence, ties by ruling number",
+    "copilot_wins_definition": "copilot top-1 right, LLM top-3 misses (first 3 by ruling number)",
+    "llm_wins_definition": "LLM top-1 right and copilot top-3 misses; if fewer than 3 exist, LLM top-1 right and copilot top-1 wrong (first 3 by ruling number)",
+    "n_copilot_wins": 82,
+    "n_llm_wins_strict": 55,
+    "copilot_wins": [
+      {
+        "ruling_number": "N352146",
+        "description_first_600_chars": "The tariff classification of a women\u2019s sweater from China Our response was delayed due to laboratory testing. Your submitted sample was destroyed during this testing and will not be returned. Style 79827 is a women\u2019s knit sweater with a stated fiber content of 44 percent polyamide, 21 percent alpaca hair, 21 percent wool, and 14 percent metallic. The outer surface of the garment\u2019s fabric measures less than nine stitches per two centimeters in the direction the stitches were formed. Style 79827 reaches from the shoulders to below the waist and features a V-styled neckline; long, raglan sleeves;",
+        "true_code": "6110.90.9028",
+        "copilot": {
+          "codes": [
+            "6110.90.90",
+            "6110.30.30",
+            "5407.93.20"
+          ],
+          "confidence": 0.2356
+        },
+        "llm": {
+          "codes": [
+            "6110.30.30",
+            "6110.19.00",
+            "6110.30.15"
+          ],
+          "confidence": 0.05
+        }
+      },
+      {
+        "ruling_number": "N355231",
+        "description_first_600_chars": "The tariff classification of White Ice stone from Brazil The merchandise under consideration is referred to as White Ice stone. A sample was submitted with your ruling request and was forwarded to the Customs and Border Protection Laboratory for analysis. This analysis has been completed. White Ice is an off-white stone with light gray to charcoal gray mottling. From the information you provided, it will measure between 115 to 122 inches in length, between 65 to 75 inches in width, and either 0.75 inches or 1.5 inches in thickness. After importation, it will be cut to size and shape for such a",
+        "true_code": "6802.99.0090",
+        "copilot": {
+          "codes": [
+            "6802.99.00",
+            "6802.93.00",
+            "2105.00.50"
+          ],
+          "confidence": 0.3608
+        },
+        "llm": {
+          "codes": [
+            "6802.93.00",
+            "6802.23.00",
+            "2516.90.00"
+          ],
+          "confidence": 0.9
+        }
+      },
+      {
+        "ruling_number": "N355239",
+        "description_first_600_chars": "The tariff classification of Andino White stone from Brazil Ms. Teixeira: The merchandise under consideration is referred to as Andino White stone. A sample was submitted with your ruling request and was forwarded to the Customs and Border Protection Laboratory for analysis. This analysis has been completed. Andino White is a cream-colored stone mottled with gray and dark red flecks. From the information you provided, it will measure between 115 to 122 inches in length, between 65 to 75 inches in width, and either 0.75 inches or 1.5 inches in thickness. After importation, it will be cut to siz",
+        "true_code": "6802.99.0090",
+        "copilot": {
+          "codes": [
+            "6802.99.00",
+            "6802.93.00",
+            "6810.99.00"
+          ],
+          "confidence": 0.3807
+        },
+        "llm": {
+          "codes": [
+            "6802.93.00",
+            "2516.12.00",
+            "6802.23.00"
+          ],
+          "confidence": 0.85
+        }
+      }
+    ],
+    "llm_wins": [
+      {
+        "ruling_number": "N357749",
+        "description_first_600_chars": "The tariff classification of bearing steel balls from Japan The products under consideration are bearing steel balls. Each ball is polished, weighs 10.02 grams and is constructed of SUJ2 graded steel. The balls are designed to be used in bearings that minimize friction in steering columns, wheel hub units and pumps.",
+        "true_code": "8482.91.0010",
+        "copilot": {
+          "codes": [
+            "8482.10.50",
+            "7326.90.86",
+            "7227.90.20"
+          ],
+          "confidence": 0.1319
+        },
+        "llm": {
+          "codes": [
+            "8482.91.00",
+            "7326.90.86",
+            "8482.10.50"
+          ],
+          "confidence": 0.85
+        }
+      },
+      {
+        "ruling_number": "N358837",
+        "description_first_600_chars": "The tariff classification of sodium lauroyl isethionate (CAS No. 7381-01-3) in bulk form, from India We referred the sample provided to the Customs and Border Protection (CBP) Laboratory for analysis. We regret the delay. The subject product, sodium lauroyl isethionate (CAS No. 7381-01-3), is marketed under the name Galsoft SLI 80. The compound is 94 percent pure, with the remainder consisting of impurities. It is described as a mild, high-foaming anionic surfactant used in personal care products. Based on CBP laboratory analysis, the product is a separate chemically defined organic compound.",
+        "true_code": "2915.90.5050",
+        "copilot": {
+          "codes": [
+            "9903.01.16",
+            "2836.30.00",
+            "2924.29.71"
+          ],
+          "confidence": 0.0542
+        },
+        "llm": {
+          "codes": [
+            "2915.90.50",
+            "3402.31.00",
+            "2922.19.99"
+          ],
+          "confidence": 0.85
+        }
+      },
+      {
+        "ruling_number": "N361278",
+        "description_first_600_chars": "The tariff classification of a women\u2019s pullover from China Ms. McDaniel: In a letter dated May 5, 2026, a tariff classification ruling was requested on a women\u2019s upper body garment. Our response was delayed due to laboratory analysis. The submitted sample will be returned as requested. Style 253-SW421090 \u201cCrystal Sands Bateau Nk\u201d is a women\u2019s pullover garment with a stated fiber content of 54 percent cotton, 40 percent viscose (rayon), 3 percent polyester, and 3 percent metallic. The outer surface of the garment\u2019s fabric measures less than 10 stitches per linear centimeter in both the horizont",
+        "true_code": "6110.20.2077",
+        "copilot": {
+          "codes": [
+            "6110.90.90",
+            "6110.30.30",
+            "9902.13.49"
+          ],
+          "confidence": 0.2447
+        },
+        "llm": {
+          "codes": [
+            "6110.20.20",
+            "6110.90.90",
+            "6110.30.30"
+          ],
+          "confidence": 0.85
+        }
+      }
+    ]
+  }
+}
