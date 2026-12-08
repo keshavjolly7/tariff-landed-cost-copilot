@@ -245,4 +245,4 @@ python -m streamlit run app.py
 Do not commit API keys (`.env` is gitignored).
 
 ## Author
-**Keshav Jolly** · [LinkedIn](https://www.linkedin.com/in/keshav-jolly-94902b2b7/)
+**Keshav Jolly** · [LinkedIn](https://www.linkedin.com/in/keshavjolly-builds-one/) · [GitHub](https://github.com/keshavjolly7)
