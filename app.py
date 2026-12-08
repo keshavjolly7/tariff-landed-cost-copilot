@@ -1,4 +1,8 @@
-"""Streamlit app: Tariff & Landed-Cost Copilot. Runs locally with no API key."""
+"""Streamlit app: Tariff & Landed-Cost Copilot. Runs fully with no API key.
+
+Optional: a Gemini key (Streamlit secret or env var COPILOT_API_KEY) turns on a side panel that asks a plain
+AI model the same question for comparison. Daily, per-session and cooldown limits apply (src/demo_guard.py).
+"""
 from __future__ import annotations
 
 import json
@@ -12,6 +16,8 @@ import streamlit as st
 
 from src.classify.evaluate import FINAL_CONFIG, usable
 from src.classify.hybrid import HybridClassifier
+from src import demo_guard
+from src.copilot import plain_ai
 from src.copilot.explain import LOW_CONFIDENCE, explain
 from src.data.load_pairs import load_pairs
 from src.tariff.landed_cost import ALL_ORIGINS, compare_countries, extra_table
@@ -165,6 +171,71 @@ def year_chart(by_year: dict):
     )
 
 
+@st.cache_resource(show_spinner=False)
+def valid_8digit() -> set:
+    return plain_ai.valid_8digit_codes(load_schedule())
+
+
+def plain_ai_panel(desc: str, pred: dict) -> None:
+    """Optional comparison with a plain AI model. Without a key it only explains that the demo runs without it."""
+    key = demo_guard.get_api_key()
+    guard = demo_guard.shared_guard()
+    with st.container(border=True):
+        st.markdown("**Optional: ask a plain AI model the same question**")
+        if not key:
+            st.info(
+                demo_guard.NO_KEY_NOTE + " The side-by-side with a plain AI model is switched off here; "
+                "its measured result is in the README section 'Compared with a plain AI model (measured)'."
+            )
+            return
+        st.caption(
+            "This sends your description to Google's Gemini model (" + plain_ai.MODEL + ") with no rulings and no HTS text, "
+            "the same setup as the README's measured comparison. " + demo_guard.FREE_TIER_NOTE
+        )
+        left = guard.session_left(st.session_state)
+        if st.button(f"Ask the plain AI model ({left} left this visit)", key="plain_ai_btn", disabled=left == 0):
+            ok, msg = guard.check_question(st.session_state)
+            if not ok:
+                st.session_state["plain_ai"] = {"desc": desc, "msg": msg}
+                st.rerun()
+            else:
+                guard.begin_question(st.session_state)
+                with st.spinner("Asking the model (the free tier can take up to 30 seconds)..."):
+                    try:
+                        res = plain_ai.ask(desc, valid_8digit(), guard, key)
+                        st.session_state["plain_ai"] = {"desc": desc, "res": res}
+                    except plain_ai.PlainAIError as e:
+                        st.session_state["plain_ai"] = {"desc": desc, "msg": str(e)}
+                st.rerun()   # refresh the "left this visit" count
+        state = st.session_state.get("plain_ai")
+        if not state or state.get("desc") != desc:
+            return
+        if state.get("msg"):
+            st.warning(state["msg"] + " The copilot's own answer above is unaffected.")
+            return
+        res = state["res"]
+        c1, c2 = st.columns(2)
+        sugg8 = pred.get("suggestions_8digit") or []
+        mine = [x["hts"] for x in sugg8[:3]] or [s["hts8"] for s in pred["suggestions"][:3] if s.get("hts8")]
+        with c1:
+            st.markdown("**This copilot** (from cited CBP rulings)")
+            for i, code in enumerate(mine, 1):
+                st.write(f"{i}. {code}")
+        with c2:
+            st.markdown(f"**Plain AI model** ({res['model']}, no rulings)")
+            for i, c in enumerate(res["codes"], 1):
+                st.write(f"{i}. {c['code']} " + ("(real code in the current schedule)" if c["valid"] else "**(not a real 8-digit code in the current schedule)**"))
+            if res["confidence"] is not None:
+                st.caption(f"Confidence the model claims for its first code: {pct(res['confidence'], 0)}. This is the model's own claim, not a measured accuracy.")
+        first = plain_ai.digits(res["codes"][0]["code"])[:8] if res["codes"] else ""
+        same = bool(mine) and first == plain_ai.digits(mine[0])[:8]
+        st.markdown(
+            ("Both give the same first 8-digit code." if same else "The first 8-digit codes differ.")
+            + " A plain model has no rulings to cite, so a broker could not trace its answer; this copilot cites the rulings behind its vote. "
+            "How often each is right, measured on 494 held-out rulings, is in the README."
+        )
+
+
 schedule = load_schedule()
 model, index = load_model()
 acc = load_accuracy()
@@ -242,7 +313,7 @@ with tab_class:
                     origins=ALL_ORIGINS,
                     include_extra_duties=True,
                 )
-                st.session_state["run"] = {"ok": True, "pred": pred, "costs": costs, "ex": explain(pred, costs)}
+                st.session_state["run"] = {"ok": True, "desc": desc, "pred": pred, "costs": costs, "ex": explain(pred, costs)}
             st.rerun()
 
     run = st.session_state.get("run")
@@ -280,6 +351,7 @@ with tab_class:
 
         st.markdown(theme.section_label("Suggested tariff codes", "Top 3 from similar CBP CROSS rulings, with each code's share of the similar-ruling vote."), unsafe_allow_html=True)
         st.markdown(theme.code_cards_html(pred["suggestions"], pct), unsafe_allow_html=True)
+        plain_ai_panel(run.get("desc") or "", pred)
 
         st.markdown(theme.duty_sheet_html(costs, money, short_desc(costs.get("description") or "", 220)), unsafe_allow_html=True)
         details = theme.extra_details_html(costs)
