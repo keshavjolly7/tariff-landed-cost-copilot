@@ -1,5 +1,9 @@
 # Tariff & Landed-Cost Copilot
 
+![tests](https://github.com/keshavjolly7/tariff-landed-cost-copilot/actions/workflows/tests.yml/badge.svg)
+
+GitHub runs all **59 tests** on every push, on a clean copy of the repo, with no API key. Run them yourself with `python -m pytest -q`.
+
 A free, no-API-key app for a US buyer who needs a first look at **how a part might be classified** and **what duty it would pay** from China, Mexico, Canada, India or Vietnam: the official base duty plus the extra tariffs in force today (Section 232, Section 301, Section 338), each shown on its own line with its source.
 
 It is **decision support, not customs or legal advice**. The banner is a real photograph of the container yard at the Port of Long Beach / Los Angeles, taken on 2 November 2006 by Charles Csavossy of U.S. Customs and Border Protection. It is a U.S. government work and is in the public domain (17 U.S.C. § 105). The cropped file is bundled in `assets/hero-port.jpg` and loaded locally; the app does not fetch images from the internet. Source: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Port_of_Long_Beach,_California_-4.jpg). See `assets/PHOTO_CREDIT.txt`. The worksheet is styled like a customs entry summary (CBP Form 7501), but this is an unofficial tool and **not** a CBP form or a CBP, USITC, or U.S. government product. Codes are suggestions, each with the past CBP rulings behind it. Every duty dollar is calculated in code from the official tariff schedule, not by an AI.
