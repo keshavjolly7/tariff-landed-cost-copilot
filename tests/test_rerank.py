@@ -139,3 +139,42 @@ def test_get_provider_prefers_anthropic(monkeypatch):
     monkeypatch.setenv("COPILOT_API_KEY", "g")
     p = get_provider()
     assert p.name == "anthropic"
+
+
+def test_review_flag_when_reranker_and_tfidf_top1_disagree():
+    from src.classify.rerank import review_flag
+
+    same = review_flag({"codes": ["7326.90.86", "6109.10.00"]}, "7326.90.8688")
+    assert same["needs_human_review"] is False
+    assert same["review_reasons"] == []
+    assert same["tfidf_top1"] == "7326.90.8688"
+
+    diff = review_flag({"codes": ["6109.10.00"]}, "7326.90.86")
+    assert diff["needs_human_review"] is True
+    assert "6109.10.00" in diff["review_reasons"][0] and "7326.90.86" in diff["review_reasons"][0]
+
+    assert review_flag({"codes": []}, "7326.90.86")["needs_human_review"] is True
+    assert review_flag({"codes": ["7326.90.86"]}, None)["needs_human_review"] is True
+
+
+def test_suggest_reports_needs_human_review_against_tfidf_top1():
+    hybrid, schedule = _hybrid()
+    query = "stamped iron bracket to mount a shelf"
+    reranker = RetrievalReranker(hybrid, schedule, MockProvider("{}"), k_rulings=4, k_hts=5)
+    tfidf_top1 = hybrid.suggest(query, top_n=3, explain=False)["suggestions_8digit"][0]["hts"]
+    retrieved = reranker.retrieve(query).retrieval_codes
+    second = next(c for c in retrieved if c.replace(".", "")[:8] != tfidf_top1.replace(".", "")[:8])
+
+    def run(code):
+        reply = json.dumps({"suggestions": [{"code": code, "rulings": []}], "confidence": 0.8})
+        return RetrievalReranker(hybrid, schedule, MockProvider(reply), k_rulings=4, k_hts=5).suggest(query)
+
+    agree = run(tfidf_top1)
+    assert agree["codes"][0].replace(".", "")[:8] == tfidf_top1.replace(".", "")[:8]
+    assert agree["needs_human_review"] is False
+    assert agree["review_reasons"] == []
+
+    disagree = run(second)
+    assert disagree["codes"][0] == second
+    assert disagree["needs_human_review"] is True
+    assert disagree["review_reasons"]

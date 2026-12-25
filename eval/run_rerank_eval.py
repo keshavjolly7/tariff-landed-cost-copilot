@@ -13,6 +13,9 @@ codes, headings, chapters and ruling numbers already removed from the text.
 Without a key the script writes outputs/rerank_eval_status.json with status
 "pending" and does not invent accuracy numbers. Cached replies live in
 eval/cache/rerank_<provider>_<model>.jsonl.
+
+--score-only never calls the API, so it needs no key: it reads the cached
+replies for --provider/--model (default gemini / gemini-3.5-flash-lite).
 """
 from __future__ import annotations
 
@@ -36,13 +39,40 @@ from eval.run_llm_baseline import (  # noqa: E402
 )
 from src.classify.evaluate import FINAL_CONFIG  # noqa: E402
 from src.classify.hybrid import HybridClassifier  # noqa: E402
-from src.classify.providers import ProviderError, available_provider_name, get_provider  # noqa: E402
+from src.classify.providers import (  # noqa: E402
+    DEFAULT_ANTHROPIC_MODEL,
+    DEFAULT_GEMINI_MODEL,
+    ProviderError,
+    available_provider_name,
+    get_provider,
+)
 from src.classify.rerank import PROMPT_VERSION, RetrievalReranker  # noqa: E402
 from src.tariff.schedule import TariffSchedule  # noqa: E402
 
 CACHE_DIR = ROOT / "eval" / "cache"
 OUT_DIR = ROOT / "outputs"
 STATUS_PATH = OUT_DIR / "rerank_eval_status.json"
+
+
+class CachedRun:
+    """Names the provider and model of a cached run without needing an API key.
+
+    Used by --score-only, which never sends a request.
+    """
+
+    def __init__(self, name: str, model: str | None = None):
+        chosen = (name or "").strip().lower()
+        if chosen in {"gemini", "google"}:
+            self.name = "gemini"
+            self.model = model or os.environ.get("GEMINI_MODEL") or DEFAULT_GEMINI_MODEL
+        elif chosen == "anthropic":
+            self.name = "anthropic"
+            self.model = model or os.environ.get("ANTHROPIC_MODEL") or DEFAULT_ANTHROPIC_MODEL
+        else:
+            raise ProviderError(f"Unknown provider for --score-only: {name!r}. Use gemini or anthropic.")
+
+    def complete(self, prompt: str) -> str:  # pragma: no cover - never called when scoring
+        raise ProviderError("--score-only does not call the API.")
 
 
 def cache_path(provider: str, model: str) -> Path:
@@ -150,6 +180,9 @@ def main(argv: list[str] | None = None) -> None:
     assert len(test) == 494, f"expected the repo's 494 held-out letters, got {len(test)}"
 
     provider_name = args.provider or available_provider_name()
+    if args.score_only and not provider_name:
+        # Scoring reads the cache only; the published run used Gemini.
+        provider_name = "gemini"
     if not args.score_only and not provider_name:
         status = pending_status("No ANTHROPIC_API_KEY or COPILOT_API_KEY is set in this environment.")
         write_status(status)
@@ -157,7 +190,10 @@ def main(argv: list[str] | None = None) -> None:
         return
 
     try:
-        provider = get_provider(provider_name, **({"model": args.model} if args.model else {}))
+        if args.score_only:
+            provider = CachedRun(provider_name, args.model)
+        else:
+            provider = get_provider(provider_name, **({"model": args.model} if args.model else {}))
     except ProviderError as e:
         status = pending_status(str(e))
         write_status(status)
@@ -221,7 +257,7 @@ def main(argv: list[str] | None = None) -> None:
         "copilot": tally(cases, "copilot"),
         "validity_rerank": validity(cases, "rerank", valid),
         "paired_tests_rerank_vs_copilot": paired_against(cases, "rerank", "copilot"),
-        "reproduce": "python eval/run_rerank_eval.py --score-only",
+        "reproduce": f"python eval/run_rerank_eval.py --score-only --provider {provider.name}",
         "output_file": f"outputs/rerank_eval_{provider.name}_{provider.model}.json",
         "scored_on": datetime.now().astimezone().isoformat(timespec="seconds"),
     }
@@ -239,7 +275,7 @@ def main(argv: list[str] | None = None) -> None:
         "status": "complete",
         "n_cases": 494,
         "output_file": str(out_path.relative_to(ROOT)),
-        "reproduce": "python eval/run_rerank_eval.py --score-only",
+        "reproduce": f"python eval/run_rerank_eval.py --score-only --provider {provider.name}",
         "scored_on": result["scored_on"],
     })
     print(json.dumps({k: result[k] for k in ("status", "n_cases", "rerank", "copilot")}, indent=2))

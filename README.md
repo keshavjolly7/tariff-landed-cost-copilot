@@ -258,7 +258,7 @@ python -m streamlit run app.py
 - `src/copilot/` number check and plain-language explanation
 - `src/data/parse_rulings.py` description and code extraction, with answer redaction
 - `data/extra_duties/` the dated extra-duty table and product lists
-- `eval/run_llm_baseline.py` plain-AI-model comparison; `eval/cache/` its stored raw answers; `outputs/llm_baseline_*.json` its measured results
+- `eval/run_llm_baseline.py` plain-AI-model comparison; `eval/cache/` stored raw model answers; `outputs/llm_baseline_*.json` its measured results; `eval/analyze_rerank.py` and `docs/reranker-eval.md` the reranker review rules and full results
 - `scripts/` downloaders, `build_extra_duty_lists.py`, processing, accuracy run and the tuning experiments
 - `app.py` Streamlit interface; `.streamlit/config.toml` hides the Deploy button
 - `assets/hero-port.jpg` banner photograph; `assets/PHOTO_CREDIT.txt` source and licence; `assets/shipping-lanes.svg` the trade-lane diagram
@@ -266,11 +266,21 @@ python -m streamlit run app.py
 
 Do not commit API keys (`.env` is gitignored).
 
-## Retrieval-plus-LLM reranker (results pending)
+## Retrieval-plus-LLM reranker
 
-The live app still uses the word-level TF-IDF classifier above and needs no API key. A separate path, `src/classify/rerank.py`, retrieves the top TF-IDF rulings and HTS article lines, asks an LLM for the top 3 eight-digit codes with ruling citations, then drops any code that is not in the official HTS snapshot and any citation that was not retrieved. Anthropic Claude is the preferred provider (`ANTHROPIC_API_KEY`); the existing Gemini provider (`COPILOT_API_KEY`) is kept. Unit tests mock the provider.
+The live app still uses the word-level TF-IDF classifier above and needs no API key. A separate path, `src/classify/rerank.py`, retrieves the top TF-IDF rulings and HTS article lines, asks an LLM for the top 3 eight-digit codes with ruling citations, then drops any code that is not in the official HTS snapshot and any citation that was not retrieved. It was scored on the same 494 held-out letters with gemini-3.5-flash-lite at temperature 0.
 
-**Results are pending.** This environment had no Anthropic or Gemini key, so the reranker was not scored on the 494 held-out letters. No accuracy, interval or p-value is reported for it. `python eval/run_rerank_eval.py` writes `outputs/rerank_eval_status.json` with status `pending` until a full 494-letter run finishes. After a run, score the cache with `python eval/run_rerank_eval.py --score-only` and read the paired McNemar tests in the output JSON.
+| 8-digit, 494 test letters | Top-1 | Top-3 |
+|---|---:|---:|
+| **Reranker (TF-IDF retrieval + Gemini)** | **63.4%** (313/494; 95% CI 59.0–67.5) | **72.1%** (356/494; 68.0–75.8) |
+| TF-IDF classifier (this app) | 45.3% (224/494; 41.0–49.8) | 63.2% (312/494; 58.8–67.3) |
+| Plain Gemini, no retrieval | 39.3% (194/494; 35.1–43.6) | 57.1% (282/494; 52.7–61.4) |
+
+Against TF-IDF, the top-1 gain is +18.0 points (exact McNemar p = 2.7e-18); against plain Gemini it is +24.1 points (p = 5.3e-16). The reranker returned no invalid codes, while plain Gemini invented 296 of its 1,482 suggestions (20.0%). At 4-digit top-3 there is no gain over plain Gemini (84.4% vs 85.0%, p = 0.84).
+
+**It is still a suggestion tool that needs human review, not automated classification:** the first suggestion is wrong about 37% of the time. When the reranker and TF-IDF agree on the top code (57.5% of letters), that code was right 74.3% of the time, so about 1 in 4 is still wrong. That review rule was chosen on the test letters, so it is exploratory. Full tables, 6- and 4-digit results, paired tests and the review rules: [`docs/reranker-eval.md`](docs/reranker-eval.md).
+
+Reproduce without an API key from the stored replies: `python eval/run_rerank_eval.py --score-only --provider gemini` and `python eval/analyze_rerank.py`. Results: `outputs/rerank_eval_gemini_gemini-3.5-flash-lite.json`.
 
 ## Photo credit
 

@@ -1,0 +1,388 @@
+{
+  "n_cases": 494,
+  "status": "exploratory: review rules were chosen and compared on the same 494 test letters",
+  "level": "8-digit",
+  "source_cache": "eval/cache/rerank_gemini_gemini-3.5-flash-lite.jsonl",
+  "reproduce": "python eval/analyze_rerank.py",
+  "output_file": "outputs/rerank_review_rules_gemini-3.5-flash-lite.json",
+  "validation": {
+    "letters": 494,
+    "llm_suggestions": 1462,
+    "dropped_not_in_schedule": 0,
+    "dropped_not_in_candidate_list": 0,
+    "dropped_duplicate": 0,
+    "letters_with_any_drop": 0,
+    "unparseable_replies": 6,
+    "provider_errors": 0,
+    "letters_top1_from_retrieval_fallback": 6,
+    "letters_any_fallback_fill": 7,
+    "dropped_citations": 0,
+    "chapter99_codes_suggested_by_llm": 18
+  },
+  "top1_8_overlap_rerank_vs_copilot": {
+    "both_correct": 211,
+    "rerank_only": 102,
+    "copilot_only": 13,
+    "neither": 168
+  },
+  "top1_agreement_letters": 284,
+  "disagreements": {
+    "n": 210,
+    "rerank_top1_correct": 102,
+    "copilot_top1_correct": 13,
+    "truth_in_rerank_top3": 130,
+    "truth_in_union_of_both_top3": 134
+  },
+  "rerank_confidence_bands": [
+    {
+      "range": "0-0.5",
+      "n": 29,
+      "correct": 5,
+      "accuracy": 0.1724
+    },
+    {
+      "range": "0.5-0.7",
+      "n": 34,
+      "correct": 11,
+      "accuracy": 0.3235
+    },
+    {
+      "range": "0.7-0.8",
+      "n": 13,
+      "correct": 8,
+      "accuracy": 0.6154
+    },
+    {
+      "range": "0.8-0.9",
+      "n": 231,
+      "correct": 130,
+      "accuracy": 0.5628
+    },
+    {
+      "range": "0.9-0.95",
+      "n": 68,
+      "correct": 50,
+      "accuracy": 0.7353
+    },
+    {
+      "range": "0.95-1.01",
+      "n": 113,
+      "correct": 106,
+      "accuracy": 0.9381
+    }
+  ],
+  "review_rules": [
+    {
+      "rule": "disagree_top1",
+      "description": "Flag when reranker top-1 (after validation) differs from TF-IDF copilot top-1.",
+      "auto_accepted": {
+        "n": 284,
+        "rerank_top1_8_correct": 211,
+        "rerank_top1_8": 0.743,
+        "rerank_top1_8_ci95": [
+          0.6891,
+          0.7903
+        ],
+        "copilot_top1_8_correct": 211,
+        "copilot_top1_8": 0.743,
+        "copilot_top1_8_ci95": [
+          0.6891,
+          0.7903
+        ],
+        "rerank_top3_8_correct": 226,
+        "rerank_top3_8": 0.7958
+      },
+      "flagged_for_review": {
+        "n": 210,
+        "rerank_top1_8_correct": 102,
+        "rerank_top1_8": 0.4857,
+        "rerank_top1_8_ci95": [
+          0.419,
+          0.553
+        ],
+        "copilot_top1_8_correct": 13,
+        "copilot_top1_8": 0.0619,
+        "copilot_top1_8_ci95": [
+          0.0365,
+          0.103
+        ],
+        "rerank_top3_8_correct": 130,
+        "rerank_top3_8": 0.619
+      },
+      "coverage_auto_accepted": 0.5749
+    },
+    {
+      "rule": "unparseable_or_top1_fallback",
+      "description": "Flag when the LLM reply could not be parsed or the top-1 came from retrieval fallback.",
+      "auto_accepted": {
+        "n": 488,
+        "rerank_top1_8_correct": 310,
+        "rerank_top1_8": 0.6352,
+        "rerank_top1_8_ci95": [
+          0.5916,
+          0.6767
+        ],
+        "copilot_top1_8_correct": 221,
+        "copilot_top1_8": 0.4529,
+        "copilot_top1_8_ci95": [
+          0.4092,
+          0.4972
+        ],
+        "rerank_top3_8_correct": 353,
+        "rerank_top3_8": 0.7234
+      },
+      "flagged_for_review": {
+        "n": 6,
+        "rerank_top1_8_correct": 3,
+        "rerank_top1_8": 0.5,
+        "rerank_top1_8_ci95": [
+          0.1876,
+          0.8124
+        ],
+        "copilot_top1_8_correct": 3,
+        "copilot_top1_8": 0.5,
+        "copilot_top1_8_ci95": [
+          0.1876,
+          0.8124
+        ],
+        "rerank_top3_8_correct": 3,
+        "rerank_top3_8": 0.5
+      },
+      "coverage_auto_accepted": 0.9879
+    },
+    {
+      "rule": "rerank_conf_below_0.7",
+      "description": "Flag when the reranker's stated confidence is missing or below 0.7.",
+      "auto_accepted": {
+        "n": 425,
+        "rerank_top1_8_correct": 294,
+        "rerank_top1_8": 0.6918,
+        "rerank_top1_8_ci95": [
+          0.6463,
+          0.7338
+        ],
+        "copilot_top1_8_correct": 215,
+        "copilot_top1_8": 0.5059,
+        "copilot_top1_8_ci95": [
+          0.4585,
+          0.5531
+        ],
+        "rerank_top3_8_correct": 334,
+        "rerank_top3_8": 0.7859
+      },
+      "flagged_for_review": {
+        "n": 69,
+        "rerank_top1_8_correct": 19,
+        "rerank_top1_8": 0.2754,
+        "rerank_top1_8_ci95": [
+          0.1839,
+          0.3905
+        ],
+        "copilot_top1_8_correct": 9,
+        "copilot_top1_8": 0.1304,
+        "copilot_top1_8_ci95": [
+          0.0702,
+          0.2297
+        ],
+        "rerank_top3_8_correct": 22,
+        "rerank_top3_8": 0.3188
+      },
+      "coverage_auto_accepted": 0.8603
+    },
+    {
+      "rule": "rerank_conf_below_0.8",
+      "description": "Flag when the reranker's stated confidence is missing or below 0.8.",
+      "auto_accepted": {
+        "n": 412,
+        "rerank_top1_8_correct": 286,
+        "rerank_top1_8": 0.6942,
+        "rerank_top1_8_ci95": [
+          0.6481,
+          0.7367
+        ],
+        "copilot_top1_8_correct": 212,
+        "copilot_top1_8": 0.5146,
+        "copilot_top1_8_ci95": [
+          0.4664,
+          0.5625
+        ],
+        "rerank_top3_8_correct": 325,
+        "rerank_top3_8": 0.7888
+      },
+      "flagged_for_review": {
+        "n": 82,
+        "rerank_top1_8_correct": 27,
+        "rerank_top1_8": 0.3293,
+        "rerank_top1_8_ci95": [
+          0.2372,
+          0.4366
+        ],
+        "copilot_top1_8_correct": 12,
+        "copilot_top1_8": 0.1463,
+        "copilot_top1_8_ci95": [
+          0.0857,
+          0.2386
+        ],
+        "rerank_top3_8_correct": 31,
+        "rerank_top3_8": 0.378
+      },
+      "coverage_auto_accepted": 0.834
+    },
+    {
+      "rule": "rerank_conf_below_0.9",
+      "description": "Flag when the reranker's stated confidence is missing or below 0.9.",
+      "auto_accepted": {
+        "n": 181,
+        "rerank_top1_8_correct": 156,
+        "rerank_top1_8": 0.8619,
+        "rerank_top1_8_ci95": [
+          0.8041,
+          0.9047
+        ],
+        "copilot_top1_8_correct": 140,
+        "copilot_top1_8": 0.7735,
+        "copilot_top1_8_ci95": [
+          0.7072,
+          0.8284
+        ],
+        "rerank_top3_8_correct": 168,
+        "rerank_top3_8": 0.9282
+      },
+      "flagged_for_review": {
+        "n": 313,
+        "rerank_top1_8_correct": 157,
+        "rerank_top1_8": 0.5016,
+        "rerank_top1_8_ci95": [
+          0.4465,
+          0.5566
+        ],
+        "copilot_top1_8_correct": 84,
+        "copilot_top1_8": 0.2684,
+        "copilot_top1_8_ci95": [
+          0.2223,
+          0.3201
+        ],
+        "rerank_top3_8_correct": 188,
+        "rerank_top3_8": 0.6006
+      },
+      "coverage_auto_accepted": 0.3664
+    },
+    {
+      "rule": "copilot_conf_below_0.3",
+      "description": "Flag when the TF-IDF copilot's top-1 confidence is below 0.3.",
+      "auto_accepted": {
+        "n": 121,
+        "rerank_top1_8_correct": 104,
+        "rerank_top1_8": 0.8595,
+        "rerank_top1_8_ci95": [
+          0.7865,
+          0.9104
+        ],
+        "copilot_top1_8_correct": 98,
+        "copilot_top1_8": 0.8099,
+        "copilot_top1_8_ci95": [
+          0.7309,
+          0.8699
+        ],
+        "rerank_top3_8_correct": 107,
+        "rerank_top3_8": 0.8843
+      },
+      "flagged_for_review": {
+        "n": 373,
+        "rerank_top1_8_correct": 209,
+        "rerank_top1_8": 0.5603,
+        "rerank_top1_8_ci95": [
+          0.5096,
+          0.6098
+        ],
+        "copilot_top1_8_correct": 126,
+        "copilot_top1_8": 0.3378,
+        "copilot_top1_8_ci95": [
+          0.2917,
+          0.3872
+        ],
+        "rerank_top3_8_correct": 249,
+        "rerank_top3_8": 0.6676
+      },
+      "coverage_auto_accepted": 0.2449
+    },
+    {
+      "rule": "copilot_conf_below_0.5",
+      "description": "Flag when the TF-IDF copilot's top-1 confidence is below 0.5.",
+      "auto_accepted": {
+        "n": 28,
+        "rerank_top1_8_correct": 28,
+        "rerank_top1_8": 1.0,
+        "rerank_top1_8_ci95": [
+          0.8794,
+          1.0
+        ],
+        "copilot_top1_8_correct": 28,
+        "copilot_top1_8": 1.0,
+        "copilot_top1_8_ci95": [
+          0.8794,
+          1.0
+        ],
+        "rerank_top3_8_correct": 28,
+        "rerank_top3_8": 1.0
+      },
+      "flagged_for_review": {
+        "n": 466,
+        "rerank_top1_8_correct": 285,
+        "rerank_top1_8": 0.6116,
+        "rerank_top1_8_ci95": [
+          0.5666,
+          0.6548
+        ],
+        "copilot_top1_8_correct": 196,
+        "copilot_top1_8": 0.4206,
+        "copilot_top1_8_ci95": [
+          0.3766,
+          0.4659
+        ],
+        "rerank_top3_8_correct": 328,
+        "rerank_top3_8": 0.7039
+      },
+      "coverage_auto_accepted": 0.0567
+    },
+    {
+      "rule": "disagree_or_unparseable",
+      "description": "Flag on top-1 disagreement or unparseable reply.",
+      "auto_accepted": {
+        "n": 278,
+        "rerank_top1_8_correct": 208,
+        "rerank_top1_8": 0.7482,
+        "rerank_top1_8_ci95": [
+          0.694,
+          0.7956
+        ],
+        "copilot_top1_8_correct": 208,
+        "copilot_top1_8": 0.7482,
+        "copilot_top1_8_ci95": [
+          0.694,
+          0.7956
+        ],
+        "rerank_top3_8_correct": 223,
+        "rerank_top3_8": 0.8022
+      },
+      "flagged_for_review": {
+        "n": 216,
+        "rerank_top1_8_correct": 105,
+        "rerank_top1_8": 0.4861,
+        "rerank_top1_8_ci95": [
+          0.4203,
+          0.5524
+        ],
+        "copilot_top1_8_correct": 16,
+        "copilot_top1_8": 0.0741,
+        "copilot_top1_8_ci95": [
+          0.0461,
+          0.1169
+        ],
+        "rerank_top3_8_correct": 133,
+        "rerank_top3_8": 0.6157
+      },
+      "coverage_auto_accepted": 0.5628
+    }
+  ]
+}
