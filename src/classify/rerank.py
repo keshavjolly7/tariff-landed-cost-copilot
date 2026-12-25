@@ -99,6 +99,36 @@ class Retrieved:
     retrieval_codes: list[str]
 
 
+def _d8(code: str | None) -> str:
+    return digits(code or "")[:8]
+
+
+def review_flag(validated: dict, tfidf_top1: str | None) -> dict:
+    """Flag the answer for human review when the reranker and TF-IDF disagree on top-1.
+
+    EXPLORATORY rule: it was chosen and measured on the same 494 test letters it
+    is reported on (outputs/rerank_review_rules_gemini-3.5-flash-lite.json).
+    There the two top-1s agreed on 284 of 494 letters (57.5%), and the shared
+    top-1 was right on 211 of those 284 (74.3%, 95% Wilson 68.9% to 79.0%).
+    Agreement does not mean the code is right, and every answer still needs a
+    person to confirm it.
+    """
+    codes = validated.get("codes") or []
+    rerank_top1 = codes[0] if codes else None
+    # tfidf_top1 is the TF-IDF copilot's own top-1 (hybrid.suggest), the same
+    # value the review-rule analysis compared against.
+    agree = rerank_top1 is not None and tfidf_top1 is not None and _d8(rerank_top1) == _d8(tfidf_top1)
+    reasons = [] if agree else [
+        f"The reranker's top suggestion ({rerank_top1 or 'none'}) differs from the "
+        f"TF-IDF top suggestion ({tfidf_top1 or 'none'})."
+    ]
+    return {
+        "tfidf_top1": tfidf_top1,
+        "needs_human_review": not agree,
+        "review_reasons": reasons,
+    }
+
+
 class RetrievalReranker:
     def __init__(
         self,
@@ -243,7 +273,12 @@ class RetrievalReranker:
         except ProviderError as e:
             error = str(e)
         validated = self.validate(parsed, retrieved)
+        tfidf = self.hybrid.suggest(text[:MAX_CHARS], top_n=3, explain=False)
+        tfidf_s8 = tfidf.get("suggestions_8digit") or []
+        tfidf_top1 = format_8(tfidf_s8[0].get("hts") or "") if tfidf_s8 else None
+        review = review_flag(validated, tfidf_top1)
         return {
+            **review,
             "ok": True,
             "method": "tfidf_retrieve_plus_llm_rerank",
             "prompt_version": PROMPT_VERSION,
