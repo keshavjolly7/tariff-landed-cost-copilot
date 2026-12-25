@@ -1,0 +1,16 @@
+[project]
+name = "tariff-landed-cost-copilot"
+version = "0.1.0"
+description = "Suggests US HTS codes from CBP rulings and estimates landed cost from China, Mexico, Canada, India and Vietnam."
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "pandas>=2.2",
+  "scikit-learn>=1.4",
+  "streamlit>=1.50",
+  "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

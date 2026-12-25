@@ -1,0 +1,10 @@
+{
+  "status": "pending",
+  "reason": "No ANTHROPIC_API_KEY or COPILOT_API_KEY is set in this environment.",
+  "n_test_expected": 494,
+  "protocol": "train before 2026-07-01; test on 494 single-code letters dated 2026-07-01..2026-10-09; same split as outputs/accuracy.json",
+  "reproduce": "python eval/run_rerank_eval.py",
+  "output_file": "outputs/rerank_eval_status.json",
+  "checked_at": "2026-12-24T23:57:06+00:00",
+  "note": "No accuracy numbers are reported until a full 494-letter run finishes."
+}
