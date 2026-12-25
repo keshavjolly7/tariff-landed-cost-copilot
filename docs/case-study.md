@@ -17,6 +17,6 @@
 
 Most of the improvement over the first version came from using 15,467 rulings instead of 801; the method changes added about 5 points. A second split (train before 2025, test 2025, not used for tuning) gave 45.2% / 62.4% at 8-digit. Confidence is informative: under 30% confidence the first suggestion was right 34% of the time, and above 50% it was right 28 of 28 times.
 
-**Limits.** Wrong on the first suggestion more than half the time, so it is a cited shortlist with a "needs review" flag, not a classifier to trust blindly. Extra-duty rates are as of 2 December 2026 and need updating as tariffs change; AD/CVD duties are not included. Not legal advice.
+**Limits.** Wrong on the first suggestion more than half the time, so it is a cited shortlist with a "needs review" flag, not a classifier to trust blindly. Extra-duty rates are as of 24 December 2026 (polysilicon re-read that day; other rows last read 2 December 2026) and need updating as tariffs change; AD/CVD duties are not included. De minimis duty-free entry is suspended; the tool still does not compute processing fees. Not legal advice. A retrieval-plus-LLM reranker is in the repo; its 494-letter scores are pending because no API key was available for that run.
 
 Source of the scores: `outputs/accuracy.json`, produced by `scripts/run_accuracy.py`.

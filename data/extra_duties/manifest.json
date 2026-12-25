@@ -1,10 +1,10 @@
 {
-  "as_of": "2026-12-02",
-  "version": "2026-12-02.1",
+  "as_of": "2026-12-24",
+  "version": "2026-12-24.1",
   "hts_release": "2026 HTS Revision 23 (effective 2026-11-10)",
   "rules_file": "extra_duties.csv",
   "lists_file": "scope_lists.csv",
   "manual_lists_file": "scope_lists_manual.csv",
-  "checked_by": "Rates and scope read from the USITC HTS Chapter 99 U.S. notes and CBP CSMS messages on 2026-12-02.",
+  "checked_by": "Most rules were last read from the USITC HTS Chapter 99 U.S. notes and CBP CSMS messages on 2026-12-02 and keep checked_on 2026-12-02. The Section 232 polysilicon row and its product list were re-read on 2026-12-24 from CBP CSMS #70580692 (3 Dec 2026) and the Commerce Federal Register notice 91 FR 79933 (7 Dec 2026). Other rows were not re-verified on 2026-12-24.",
   "update_steps": "See README section 'Updating the extra-duty table'."
 }

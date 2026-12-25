@@ -29,10 +29,16 @@ def by_rule(result):
 
 
 def test_table_is_dated_and_sourced(table):
-    assert table.as_of == "2026-12-02"
+    assert table.as_of == "2026-12-24"
     for r in table.rules:
         assert r.source_url.startswith("https://"), r.rule_id
-        assert r.checked_on == "2026-12-02", r.rule_id
+        if r.rule_id == "S232_POLYSILICON":
+            assert r.checked_on == "2026-12-24"
+            assert r.status == "needs_review"
+            assert r.heading.startswith("9903.45.40")
+            assert "70580692" in r.source_name
+        else:
+            assert r.checked_on == "2026-12-02", r.rule_id
     rates = {r.rule_id: r.rate_pct for r in table.rules}
     assert rates["FL301_CN"] == "12.5" and rates["FL301_VN"] == "12.5"
     assert rates["FL301_IN"] == "10" and rates["FL301_MX"] == "10" and rates["FL301_CA"] == "10"
@@ -47,7 +53,7 @@ def test_hoodie_china_stacks_list_4a_and_forced_labor(schedule):
     assert cn["base_duty"] == 165.0
     assert cn["extra_duty"] == 200.0
     assert cn["duty"] == 365.0 and cn["landed_cost"] == 1365.0
-    assert out["rates_as_of"] == "2026-12-02"
+    assert out["rates_as_of"] == "2026-12-24"
 
 
 def test_india_and_vietnam_use_column1_plus_their_rate(schedule):
@@ -128,11 +134,19 @@ def test_ieepa_is_info_only(table):
         assert any(i.get("program") == "IEEPA" and i["status"] == "info" for i in res["info"])
 
 
-def test_upcoming_rule_is_info_until_its_date(table):
-    before = table.lookup("2804.61.0000", "CN")
+def test_polysilicon_is_flagged_only_on_or_after_its_start_date(table):
+    before = table.lookup("2804.61.0000", "CN", as_of="2026-12-03")
     assert not any(ln["rule_id"] == "S232_POLYSILICON" for ln in before["lines"])
     after = table.lookup("2804.61.0000", "CN", as_of="2026-12-05")
-    assert any(ln["rule_id"] == "S232_POLYSILICON" and ln["status"] == "needs_review" for ln in after["lines"])
+    line = next(ln for ln in after["lines"] if ln["rule_id"] == "S232_POLYSILICON")
+    assert line["status"] == "needs_review"
+    assert line["heading"].startswith("9903.45.40")
+    default = table.lookup("8541.43.0000", "VN")
+    assert any(ln["rule_id"] == "S232_POLYSILICON" and ln["status"] == "needs_review" for ln in default["lines"])
+    wafer = table.lookup("3818.00.0020", "IN")
+    assert any(ln["rule_id"] == "S232_POLYSILICON" for ln in wafer["lines"])
+    other_3818 = table.lookup("3818.00.0010", "IN")
+    assert not any(ln["rule_id"] == "S232_POLYSILICON" for ln in other_3818["lines"])
 
 
 def test_default_behaviour_is_unchanged(schedule):

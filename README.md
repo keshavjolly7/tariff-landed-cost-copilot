@@ -2,13 +2,27 @@
 
 ![tests](https://github.com/keshavjolly7/tariff-landed-cost-copilot/actions/workflows/tests.yml/badge.svg)
 
-GitHub runs all **59 tests** on every push, on a clean copy of the repo, with no API key. Run them yourself with `python -m pytest -q`.
+**Problem.** A US buyer needs a first look at how a part might be classified and what duty it would pay from China, Mexico, Canada, India or Vietnam: the official USITC base duty plus the extra tariffs in force today (Section 232, Section 301, Section 338), each on its own line with its source.
 
-A free, no-API-key app for a US buyer who needs a first look at **how a part might be classified** and **what duty it would pay** from China, Mexico, Canada, India or Vietnam: the official base duty plus the extra tariffs in force today (Section 232, Section 301, Section 338), each shown on its own line with its source.
+**Measured result.** On **494** held-out CBP New York letters (n = 494), the no-API-key classifier is right on the first 8-digit suggestion **45.3%** of the time (224/494; 95% Wilson interval 41.0% to 49.8%) and has the right duty line in the top 3 **63.2%** of the time (312/494; 58.8% to 67.3%). Reproduce with `python scripts/run_accuracy.py`. Numbers are stored in `outputs/accuracy.json`. It is wrong more than half the time at the first suggestion, so the output is a cited shortlist, not a binding ruling.
 
-It is **decision support, not customs or legal advice**. The banner is a real photograph of the container yard at the Port of Long Beach / Los Angeles, taken on 2 November 2006 by Charles Csavossy of U.S. Customs and Border Protection. It is a U.S. government work and is in the public domain (17 U.S.C. § 105). The cropped file is bundled in `assets/hero-port.jpg` and loaded locally; the app does not fetch images from the internet. Source: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Port_of_Long_Beach,_California_-4.jpg). See `assets/PHOTO_CREDIT.txt`. The worksheet is styled like a customs entry summary (CBP Form 7501), but this is an unofficial tool and **not** a CBP form or a CBP, USITC, or U.S. government product. Codes are suggestions, each with the past CBP rulings behind it. Every duty dollar is calculated in code from the official tariff schedule, not by an AI.
+**How to run.**
 
-![Result screen](docs/screenshots/02-classify-result.png)
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m streamlit run app.py
+```
+
+Plain `pytest -q` also works. GitHub runs the tests on every push with no API key. Windows steps are under [How to run](#how-to-run).
+
+It is **decision support, not customs or legal advice**. The worksheet is styled like a customs entry summary (CBP Form 7501), but this is an unofficial tool and **not** a CBP form or a CBP, USITC, or U.S. government product. Codes are suggestions, each with the past CBP rulings behind it. Every duty dollar is calculated in code from the official tariff schedule, not by an AI.
+
+![Steel fasteners result](docs/screenshots/05-steel-fasteners.png)
+
+The screenshot is the built-in steel-fasteners example (carbon-steel bolt, HTS 7318.15.8066). Duty on $1,000 entered value, no freight or fees: China $835, Mexico $500, Canada $500, India $585, Vietnam $585. Those figures match the steel-fasteners paragraph in Extra duties.
 
 ## What it does
 
@@ -136,9 +150,9 @@ Product description:
 <letter text>
 ```
 
-## Extra duties (rates as of 2 December 2026)
+## Extra duties (rates as of 24 December 2026)
 
-Rates and scope come only from the USITC HTS Chapter 99 U.S. notes (2026 Revision 23) and CBP CSMS messages, read on 2026-12-02. Nothing is taken from memory. Every rule in `data/extra_duties/extra_duties.csv` carries its Chapter 99 heading, rate, effective date, exemptions, stacking rule, source link and check date, and the app refuses to load a rule that is missing any of these.
+Most rates and scope come from the USITC HTS Chapter 99 U.S. notes (2026 Revision 23) and CBP CSMS messages, read on 2026-12-02. The Section 232 polysilicon row was re-read on 2026-12-24 from CBP CSMS #70580692 and Commerce notice 91 FR 79933. Other rows were not re-verified on that date. Nothing is taken from memory. Every rule in `data/extra_duties/extra_duties.csv` carries its Chapter 99 heading, rate, effective date, exemptions, stacking rule, source link and check date, and the app refuses to load a rule that is missing any of these.
 
 | Program | Countries | Heading | Rate | How the app treats it |
 |---|---|---|---|---|
@@ -148,7 +162,7 @@ Rates and scope come only from the USITC HTS Chapter 99 U.S. notes (2026 Revisio
 | Section 301 forced labor | China 12.5%, Vietnam 12.5%, India 10%, Mexico 10%, Canada 10% | 9903.05.31 / .84 / .44 / .55 / .29 | as shown | Added from 24 Jul 2026. Not charged on Section 232 metal goods, on goods listed in U.S. note 52(b), or on USMCA-free goods of Mexico or Canada. Note 52(c)/(e) partial exemptions are needs review. Challenged at the Court of International Trade; no injunction on the check date. |
 | Section 338 Canada | Canada | 9903.03.12 / .13 / .14 | 50% | Added from 22 Aug 2026 for listed goods. USMCA does not remove it. |
 | Other Section 232 (autos, trucks, wood, semiconductors, pharma, drones) | all five | 9903.94 / .74 / .76 / .79 / .04 / .08 | 10% to 100% | Flagged as needs review only; scope depends on product details and content rules. |
-| Section 232 polysilicon | all five | not yet published | not yet published | Shown as upcoming (4 Dec 2026). |
+| Section 232 polysilicon | all five | 9903.45.40 / .43-.50 | 15% plus a minimum-import-price duty | In force from 4 Dec 2026. Flagged as needs review and not added: the MIP amount depends on quantity, value and the importer's certification. |
 | IEEPA fentanyl and reciprocal | all five | 9903.01 / 9903.02 | not collected | Struck down by the Supreme Court (Learning Resources v. Trump, 20 Feb 2026); CBP stopped collecting for entries on or after 24 Feb 2026. Shown under "checked but not charged". |
 | Section 122 surcharge | all five | 9903.03.01 | expired | Ran 24 Feb to 23 Jul 2026. |
 | Proposed excess-capacity Section 301 | China, India, Vietnam | none yet | proposed | USTR proposal of 25 Nov 2026. Not in force, not added. |
@@ -163,22 +177,25 @@ Rates and scope come only from the USITC HTS Chapter 99 U.S. notes (2026 Revisio
 | India | $165 (16.5%) | forced labor 10% $100 | $265 | $1,265 |
 | Vietnam | $165 (16.5%) | forced labor 12.5% $125 | $290 | $1,290 |
 
-The app's own top suggestion for the original hoodie description (men's knitted 100% cotton fleece hoodie) was 6110.30.3059 (man-made fibre, women's or girls', base 32%) at a 28.6% share of the similar-ruling vote, so it was flagged for human review. That is a real miss, and the built-in button is now a cotton sweater description the model does classify to a cotton line (6110.20.2069), also flagged for review at a low score. The table above uses the correct cotton line to show the stacking; the screenshot shows the earlier hoodie run: China $1,520, Mexico $1,000, Canada $1,500, India $1,420 and Vietnam $1,445.
+The table uses HTS 6110.20.2010 (base 16.5%) so the stacking is easy to check. The built-in cotton-sweater example classifies to 6110.20.2069, which has the same 16.5% base rate and the same extra-duty lines, so the dollar amounts match this table. An earlier hoodie screenshot used a man-made-fibre miss (6110.30.3059, base 32%) and is no longer shown.
 
-![Steel fasteners example](docs/screenshots/05-steel-fasteners.png)
+A carbon-steel bolt (7318.15.8066, base 8.5%) from China pays Section 232 50% plus List 3 25% (the forced-labor tariff is not charged on 232 metal goods): $835 duty on $1,000. From Mexico or Canada it pays $500, from India or Vietnam $585. The screenshot at the top of this README is that steel-fasteners run.
 
-A carbon-steel bolt (7318.15.8066, base 8.5%) from China pays Section 232 50% plus List 3 25% (the forced-labor tariff is not charged on 232 metal goods): $835 duty on $1,000. From Mexico or Canada it pays $500, from India or Vietnam $585.
+### De minimis / Section 321
+
+Duty-free de minimis treatment under 19 U.S.C. § 1321(a)(2)(C) (the Section 321 administrative exemption, historically $800) is suspended for goods of all countries. CBP CSMS #66065494 applied that suspension from 29 August 2025. CBP's 24 June 2026 rules indefinitely suspend duty-free de minimis for low-value shipments, including mail. This app never treated a shipment as duty-free because of value: it always applies the HTS rate and the extra-duty table to the entered value you type. Low-value commercial shipments now generally need a formal or informal entry and the same duty lines. The app still does not compute merchandise processing fees. Genuine gifts and traveler exemptions are outside this tool. This is not legal advice.
 
 ## Data
 
 - **Rates:** U.S. International Trade Commission Harmonized Tariff Schedule, **2026 Revision 23**, effective **10 November 2026**. Official CSV export, US government work. See `data/raw/hts/manifest.json`.
-- **Extra duties:** `data/extra_duties/extra_duties.csv` (40 rules, version 2026-12-02.1) and `scope_lists.csv` (14,462 HTS prefixes parsed from the Chapter 99 U.S. notes of Revision 23 by `scripts/build_extra_duty_lists.py`). `manifest.json` holds the as-of date shown in the app.
+- **Extra duties:** `data/extra_duties/extra_duties.csv` (40 rules, version 2026-12-24.1) and `scope_lists.csv` (14,462 HTS prefixes parsed from the Chapter 99 U.S. notes of Revision 23 by `scripts/build_extra_duty_lists.py`). Polysilicon prefixes live in `scope_lists_manual.csv`. `manifest.json` holds the as-of date shown in the app.
 - **Rulings:** U.S. Customs and Border Protection CROSS New York classification rulings, **18,977 letters issued 2017-01-04 to 2026-10-09**. **15,980** name one clear tariff code and are used by the app (1,872 / 2,212 / 2,058 / 1,537 / 1,205 / 1,239 / 1,159 / 1,396 / 1,948 / 1,354 for 2017 through 2026). Multi-item letters are set aside. Wording is CBP's; cite U.S. Customs and Border Protection. A sample was checked against the official CBP ruling API. See `data/README.md`.
 
 ## What it does not do
 
 - It does **not** add antidumping/countervailing duties, merchandise processing or harbor maintenance fees (enter them as other fees), or any tariff marked needs review. Those lines are shown with the reason, so a broker can decide.
-- Extra-duty rates are only as current as the "Rates as of" date. Tariffs change often; check the linked CSMS message or Chapter 99 note before you rely on a figure.
+- Extra-duty rates are only as current as the "Rates as of" date. Most rows were last read on 2 December 2026; the polysilicon row was re-read on 24 December 2026. Tariffs change often; check the linked CSMS message or Chapter 99 note before you rely on a figure.
+- It does **not** treat low-value shipments as duty-free. De minimis / Section 321 duty-free entry is suspended; see the note above.
 - Product-description exemptions (Section 301 exclusions, note 52(c)/(e), partial-list headings) and the 15% metal-weight test are not decided automatically.
 - Countries other than the five above, and special programs other than USMCA, are not covered.
 - It does **not** check USMCA rules of origin. If a Mexico or Canada rate is preferential, the app says qualification is assumed.
@@ -216,7 +233,7 @@ python -m pytest -q
 python -m streamlit run app.py
 ```
 
-`requirements-lock.txt` lists the exact versions this was built and tested with.
+`requirements-lock.txt` lists the exact versions this was built and tested with. `pyproject.toml` puts the repo root on `pythonpath`, so `pytest -q` can import `src`.
 
 ### Optional
 
@@ -237,6 +254,7 @@ python -m streamlit run app.py
 
 - `src/tariff/` schedule loader, landed-cost calculator, and `extra_duties.py` (extra-duty lookup with stacking, USMCA handling and needs-review flags)
 - `src/classify/hybrid.py` the suggester; `src/classify/evaluate.py` the accuracy test; `src/classify/retrieve.py` the first-version method and the article-text baseline
+- `src/classify/rerank.py` retrieval-plus-LLM reranker (optional; not used by the no-key app); `src/classify/providers.py` Anthropic, Gemini and mock providers; `eval/run_rerank_eval.py` the 494-letter eval
 - `src/copilot/` number check and plain-language explanation
 - `src/data/parse_rulings.py` description and code extraction, with answer redaction
 - `data/extra_duties/` the dated extra-duty table and product lists
@@ -247,6 +265,16 @@ python -m streamlit run app.py
 - `docs/assumptions.md` limits a user should know; `docs/case-study.md` one-page summary
 
 Do not commit API keys (`.env` is gitignored).
+
+## Retrieval-plus-LLM reranker (results pending)
+
+The live app still uses the word-level TF-IDF classifier above and needs no API key. A separate path, `src/classify/rerank.py`, retrieves the top TF-IDF rulings and HTS article lines, asks an LLM for the top 3 eight-digit codes with ruling citations, then drops any code that is not in the official HTS snapshot and any citation that was not retrieved. Anthropic Claude is the preferred provider (`ANTHROPIC_API_KEY`); the existing Gemini provider (`COPILOT_API_KEY`) is kept. Unit tests mock the provider.
+
+**Results are pending.** This environment had no Anthropic or Gemini key, so the reranker was not scored on the 494 held-out letters. No accuracy, interval or p-value is reported for it. `python eval/run_rerank_eval.py` writes `outputs/rerank_eval_status.json` with status `pending` until a full 494-letter run finishes. After a run, score the cache with `python eval/run_rerank_eval.py --score-only` and read the paired McNemar tests in the output JSON.
+
+## Photo credit
+
+The banner is a real photograph of the container yard at the Port of Long Beach / Los Angeles, taken on 2 November 2006 by Charles Csavossy of U.S. Customs and Border Protection. It is a U.S. government work and is in the public domain (17 U.S.C. § 105). The cropped file is bundled in `assets/hero-port.jpg` and loaded locally; the app does not fetch images from the internet. Source: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Port_of_Long_Beach,_California_-4.jpg). See `assets/PHOTO_CREDIT.txt`.
 
 ## Author
 **Keshav Jolly** · [LinkedIn](https://www.linkedin.com/in/keshavjolly-builds-one/) · [GitHub](https://github.com/keshavjolly7)

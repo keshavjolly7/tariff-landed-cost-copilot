@@ -9,10 +9,10 @@ All primary data are U.S. government works. Cite the agency. Do not imply endors
 - Manifest (`raw/hts/manifest.json`) records the revision, effective date, and when this copy was refreshed.
 - Refresh: `python scripts/refresh_hts.py`
 
-## Extra duties (as of 2026-12-02)
+## Extra duties (as of 2026-12-24)
 
 - Rules: `extra_duties/extra_duties.csv`, one row per rule with Chapter 99 heading, rate, basis, scope lists, effective and end dates, status, exemptions, stacking, source name and link, and check date.
-- Product lists: `extra_duties/scope_lists.csv` (HTS prefixes per list, parsed from the HTS 2026 Revision 23 Chapter 99 U.S. notes by `scripts/build_extra_duty_lists.py`; counts and source hash in `scope_lists_meta.json`) and `extra_duties/scope_lists_manual.csv` (codes named in a CBP message but not yet in the HTS).
+- Product lists: `extra_duties/scope_lists.csv` (HTS prefixes per list, parsed from the HTS 2026 Revision 23 Chapter 99 U.S. notes by `scripts/build_extra_duty_lists.py`; counts and source hash in `scope_lists_meta.json`) and `extra_duties/scope_lists_manual.csv` (Section 232 polysilicon codes named in CBP CSMS #70580692 and 91 FR 79933; those Chapter 99 headings are not in the Revision 23 snapshot).
 - Version and as-of date: `extra_duties/manifest.json`.
 - Sources: USITC HTS Chapter 99 (https://hts.usitc.gov/reststop/file?release=currentRelease&filename=Chapter%2099) and CBP CSMS messages linked in each row. Update steps are in the main README.
 
